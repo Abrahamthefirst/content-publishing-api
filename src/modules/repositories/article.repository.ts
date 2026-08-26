@@ -33,7 +33,7 @@ export class ArticleRepository {
     } else return null;
   }
 
-  async getByUserId(userId: string) {
+  async getByAuthorId(userId: string) {
     const articles = await this.prisma.entities.articles
       .where({ authorId: parseUuid(userId) })
       .all();
@@ -41,10 +41,12 @@ export class ArticleRepository {
     return articles;
   }
 
-  async delete(id: string){
-    const article = await this.prisma.entities.articles.where({id: parseUuid(id)}).delete()
+  async deleteById(id: string) {
+    const article = await this.prisma.entities.articles
+      .where({ id: parseUuid(id) })
+      .delete();
 
-    return article ? article?.id : ""
+    return article ? { id: article?.id } : null;
   }
 
   async updateStatus(id: string, status: ARTICLE_STATUS) {

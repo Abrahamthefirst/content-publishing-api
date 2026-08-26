@@ -48,4 +48,7 @@ export class ArticlePolicy {
   availableRoleEvent(role: USER_ROLE, event: ARTICLE_EVENT): boolean {
     return TRANSITIONS.some((t) => t.roles.includes(role) && t.event === event);
   }
+
+
+  can(role: USER_ROLE, action: "", resource: ""){}
 }

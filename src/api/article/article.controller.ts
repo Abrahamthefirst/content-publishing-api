@@ -23,7 +23,7 @@ export class ArticleController {
     @Req() req: AuthRequest,
     @Body() body: CreateArticleBodyReqDto,
   ) {
-    const articles = this.articleService.create(req.user.id, body);
+    const articles = this.articleService.create(req.user.id, body );
     return { articles };
   }
 
