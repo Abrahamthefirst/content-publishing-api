@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma.service";
-import type { USER_ROLE } from "../user/types/user.types";
+import type { USER_ROLE } from "../users/types/user.types";
 import { parseUuid } from "../../utils/uuid";
+import { Entity } from "../../entities/entities";
+import { withEntity } from "../../errors/prisma-entity";
 
 @Injectable()
 export class UserRepository {
@@ -13,18 +15,23 @@ export class UserRepository {
     password: string;
     type?: USER_ROLE;
   }) {
-    const user = await this.prisma.entities.users.create({
-      ...input,
-      type: input.type ?? "USER",
-    });
-
-    return user;
+    return withEntity(Entity.User, () =>
+      this.prisma.entities.users.create({
+        ...input,
+        type: input.type ?? "USER",
+      }),
+    );
   }
 
   async getById(id: string) {
-    const user = await this.prisma.entities.users.first({ id: parseUuid(id) });
-
-    return user;
+    try {
+      const user = await this.prisma.entities.users.first({
+        id: parseUuid(id),
+      });
+      return user;
+    } catch (error) {
+      throw error;
+    }
   }
 
   async getByEmail(email: string) {
@@ -34,9 +41,27 @@ export class UserRepository {
       });
 
       return user;
-    } catch (error) {}
+    } catch (error) {
+      throw error;
+    }
   }
-  async delete() {}
 
-  async updateRole() {}
+
+  async updateRole(id: string, role: USER_ROLE) {
+    return withEntity(Entity.User, () =>
+      this.prisma.entities.users.where({id: parseUuid(id)}).update({type: role}),
+    );
+  }
+   async updateUser(id: string, input: {username?: string, type?: string}) {
+    return withEntity(Entity.User, () =>
+      this.prisma.entities.users.where({id: parseUuid(id)}).update({...input}),
+    );
+  }
+
+  async deleteById(id: string) {
+    return withEntity(Entity.User, () =>
+      this.prisma.entities.users.where({ id: parseUuid(id) }).delete(),
+    );
+  }
+
 }

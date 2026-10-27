@@ -5,6 +5,7 @@ import { UserRepository } from "../repositories/user.repository";
 import { JwtModule } from "@nestjs/jwt";
 import { ConfigService } from "@nestjs/config";
 import { RepositoryModule } from "../repositories/repository.module";
+import { PaymentModule } from "../payment/payment.module";
 
 @Module({
   imports: [
@@ -17,7 +18,8 @@ import { RepositoryModule } from "../repositories/repository.module";
         signOptions: { expiresIn: "60m" },
       }),
     }),
-    RepositoryModule
+    PaymentModule,
+    RepositoryModule,
   ],
   providers: [AuthService, UserRepository],
   controllers: [AuthController],

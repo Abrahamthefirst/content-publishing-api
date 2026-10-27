@@ -1,17 +1,18 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { UserRepository } from "../repositories/user.repository";
 import { comparePassword, hashPassword } from "../../utils/password";
 import { JwtService } from "@nestjs/jwt";
 import type { AuthJWT } from "./types/jwt.types";
-import { USER_ROLE } from "../user/types/user.types";
-import { DefaultModelRow } from "@prisma/orm-postgres/orm-client";
-
+import { USER_ROLE } from "../users/types/user.types";
+import { PaystackService } from "../payment/gateway/paystack.service";
 @Injectable()
 export class AuthService {
   constructor(
     private readonly userRepo: UserRepository,
     private readonly jwtService: JwtService,
+    private readonly paystack: PaystackService,
   ) {}
+  private logger = new Logger(AuthService.name);
 
   async login(input: { email: string; password: string }) {
     const { email, password } = input;
@@ -48,20 +49,50 @@ export class AuthService {
     return { user, access_token: accessToken, refresh_token: refreshToken };
   }
 
-  async signup(input: { email: string; password: string; username: string }) {
-    const { email, password, username } = input;
+  async signup(input: {
+    email: string;
+    password: string;
+    username: string;
+    callback_url?: string;
+    account_type: string;
+  }) {
+    try {
+      const { email, password, username } = input;
 
-    const hashedPassword = await hashPassword(password);
-    const user = await this.userRepo.create({
-      email,
-      password: hashedPassword,
-      username,
-    });
+      const hashedPassword = await hashPassword(password);
 
-    if (user.password) {
-      delete (user as { password?: string }).password;
+      const user = await this.userRepo.create({
+        email,
+        password: hashedPassword,
+        username,
+      });
+
+      if (user.password) {
+        delete (user as { password?: string }).password;
+      }
+
+      return user;
+    } catch (error) {
+      throw error;
     }
-
-    return user;
   }
+
+  async updateUser(id: string, input: { username: string; type: string }) {
+    try {
+      const user = await this.userRepo.updateUser(id, input);
+      return user;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async forgotPassword(input: { email: string }) {}
+
+  async changePassword(input: {
+    userId: string;
+    oldPassword: string;
+    newPassword: string;
+  }) {}
+
+  async resetPassword(input: { tokenId: string; newPassword: string }) {}
 }

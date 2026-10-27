@@ -1,4 +1,4 @@
-import { USER_ROLE } from "../user/types/user.types";
+import { USER_ROLE } from "../users/types/user.types";
 import type { ARTICLE_EVENT, ARTICLE_STATUS } from "./types/article.types";
 
 export type Transition = {

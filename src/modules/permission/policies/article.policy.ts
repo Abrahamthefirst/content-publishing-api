@@ -3,7 +3,7 @@ import type {
   ARTICLE_EVENT,
   ARTICLE_STATUS,
 } from "../../article/types/article.types";
-import { USER_ROLE } from "../../user/types/user.types";
+import { USER_ROLE } from "../../users/types/user.types";
 import { TRANSITIONS, type Transition } from "../../article/state-machine";
 import { ForbiddenException } from "@nestjs/common";
 
@@ -49,6 +49,5 @@ export class ArticlePolicy {
     return TRANSITIONS.some((t) => t.roles.includes(role) && t.event === event);
   }
 
-
-  can(role: USER_ROLE, action: "", resource: ""){}
+  can(role: USER_ROLE, action: "", resource: "") {}
 }

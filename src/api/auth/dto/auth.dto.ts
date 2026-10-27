@@ -1,4 +1,4 @@
-import { IsIn, IsString, IsEmail } from "class-validator";
+import { IsIn, IsString, IsEmail, IsUrl, IsOptional } from "class-validator";
 import { EVENT_STATUS_LIST } from "../../../modules/event/types/event.types";
 
 export class LoginReqBodyDTO {
@@ -18,4 +18,11 @@ export class SignupReqBodyDTO {
 
   @IsString()
   username: string;
+
+  @IsIn(["USER", "ADMIN", "AUTHOR"])
+  account_type: string;
+
+  @IsUrl()
+  @IsOptional()
+  callback_url?: string;
 }

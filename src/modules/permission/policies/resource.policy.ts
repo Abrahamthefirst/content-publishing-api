@@ -1,4 +1,4 @@
-import { USER_ROLE } from "../../user/types/user.types";
+import { USER_ROLE } from "../../users/types/user.types";
 import { ForbiddenException } from "@nestjs/common";
 
 export type CRUD_ACTIONS = "CREATE" | "READ" | "UPDATE" | "DELETE";
@@ -69,5 +69,3 @@ export const RESOURCE_POLICY: PolicyRule[] = [
 ];
 
 export const SCOPE_RANK: Record<SCOPE, number> = { OWN: 1, ALL: 2 };
-
-

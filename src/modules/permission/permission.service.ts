@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import { USER_ROLE } from "../user/types/user.types";
+import { USER_ROLE } from "../users/types/user.types";
 import type {
   ARTICLE_EVENT,
   ARTICLE_STATUS,
 } from "../article/types/article.types";
-import  { ArticlePolicy } from "./policies/article.policy";
+import { ArticlePolicy } from "./policies/article.policy";
 
 @Injectable()
 export class PermissionService {
