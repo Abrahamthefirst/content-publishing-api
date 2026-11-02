@@ -2,13 +2,14 @@ import { Injectable, Logger } from "@nestjs/common";
 import { HttpClient, InjectHttpClient } from "@nestjs/http-client";
 import { PaystackInitializeTransactionResData } from "../types/payment.types";
 import { PaystackMetadata } from "../types/payment.types";
+
 import crypto from "crypto";
 @Injectable()
 export class PaystackService {
   constructor(@InjectHttpClient("paystack") private http: HttpClient) {}
   private logger = new Logger(PaystackService.name);
 
-  async initializeTransaction(input: {
+  async initializeTransaction<T>(input: {
     email: string;
     amount: number;
     currency?: string;
@@ -16,11 +17,12 @@ export class PaystackService {
     callback_url?: string;
     metadata?: PaystackMetadata;
   }) {
-    const response = await this.http.post<{
-      data: PaystackInitializeTransactionResData;
-    }>("https://api.paystack.co/transaction/initialize", {
-      json: { ...input },
-    });
+    const response = await this.http.post<T>(
+      "https://api.paystack.co/transaction/initialize",
+      {
+        json: { ...input },
+      },
+    );
 
     return response;
   }
@@ -32,12 +34,10 @@ export class PaystackService {
 
     return response;
   }
-  generatePaystackReference(
-    prefix: string = "SUB_REF",
-    suffix: string,
-  ): string {
+
+  generatePaymentReference(prefix: string = "SUB_REF", suffix: string): string {
     const randomBytes = crypto.randomBytes(8).toString("hex");
 
-    return `${prefix}_${randomBytes}`;
+    return `${prefix}_${randomBytes}_${suffix}`;
   }
 }

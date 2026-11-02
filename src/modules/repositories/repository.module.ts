@@ -3,6 +3,7 @@ import { UserRepository } from "./user.repository";
 import { ArticleRepository } from "./article.repository";
 import { PrismaService } from "../../prisma.service";
 import { EventRepository } from "./event.repository";
+import { PaymentRepository } from "./payment.repository";
 
 @Module({
   providers: [
@@ -10,7 +11,14 @@ import { EventRepository } from "./event.repository";
     ArticleRepository,
     UserRepository,
     EventRepository,
+    PaymentRepository,
   ],
-  exports: [PrismaService, ArticleRepository, UserRepository, EventRepository],
+  exports: [
+    PrismaService,
+    ArticleRepository,
+    UserRepository,
+    EventRepository,
+    PaymentRepository,
+  ],
 })
 export class RepositoryModule {}

@@ -1,16 +1,19 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { HttpClient, InjectHttpClient } from "@nestjs/http-client";
-import { PaystackService } from "./gateway/paystack.service";
+import { IPaymentService } from "./ipayment.service";
 import { PaystackInitializeTransactionResData } from "./types/payment.types";
 import { PaystackMetadata } from "./types/payment.types";
 import { HttpResponse } from "@nestjs/http-client";
-import crypto from "crypto";
+import { PaymentRepository } from "../repositories/payment.repository";
+import { PaystackService } from "./gateway/paystack.service";
+
 @Injectable()
-export class PaymentService {
+export class PaymentService extends IPaymentService {
   constructor(
-    @InjectHttpClient("paystack") private http: HttpClient,
-    private paystack: PaystackService,
-  ) {}
+    private gateway: PaystackService,
+    paymentRepository: PaymentRepository,
+  ) {
+    super(paymentRepository);
+  }
   private logger = new Logger(PaymentService.name);
 
   async initializeTransaction(
@@ -24,17 +27,21 @@ export class PaymentService {
     },
     cfg: { type: string } = { type: "paystack" },
   ) {
-    let response:  HttpResponse<{
-        data: PaystackInitializeTransactionResData;
-      }>;
+    let response: HttpResponse<{
+      data: PaystackInitializeTransactionResData;
+    }>;
 
     switch (cfg.type) {
       case "paystack":
-        response = await this.paystack.initializeTransaction(input);
+        response = (await this.gateway.initializeTransaction(
+          input,
+        )) as typeof response;
         break;
 
       default:
-        response = await this.paystack.initializeTransaction(input);
+        response = (await this.gateway.initializeTransaction(
+          input,
+        )) as typeof response;
 
         break;
     }
@@ -42,28 +49,22 @@ export class PaymentService {
     return response;
   }
 
-  //   async verifyTransactionByReference(
-  //     reference: string,
-  //     cfg: { type: string } = { type: "paystack" },
-  //   ) {
+  async verifyTransactionByReference(
+    reference: string,
+    cfg: { type: string } = { type: "paystack" },
+  ) {
+    switch (cfg.type) {
+      case "paystack":
+        break;
 
-  //     switch (cfg.type) {
-  //         case "paystack":
+      default:
+        break;
+    }
+    const response = await this.gateway.verifyTransactionByReference(reference);
 
-  //             break;
-
-  //         default:
-  //             break;
-  //     }
-  //     const response = await this.http.get(
-  //       `https://api.paystack.co/transaction/verify/${reference}`,
-  //     );
-
-  //     return response;
-  //   }
+    return response;
+  }
   generatePaymentReference(prefix: string = "SUB_REF", suffix: string): string {
-    const randomBytes = crypto.randomBytes(8).toString("hex");
-
-    return `${prefix}_${randomBytes}`;
+    return this.gateway.generatePaymentReference(prefix, suffix);
   }
 }

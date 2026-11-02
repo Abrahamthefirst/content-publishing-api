@@ -47,6 +47,7 @@ export const contract = defineContract({}, ({ field, model, rel }) => {
       reference: field.text().unique(),
       amount: field.int(),
       currency: field.text(),
+      channel: field.text(),
       paidAt: field.temporal.timestamp().optional(),
       createdAt: field.temporal.createdAt(),
       updatedAt: field.temporal.updatedAt(),

@@ -10,14 +10,12 @@ import crypto from "crypto";
 
 @Injectable()
 export class PaystackGuard implements CanActivate {
-  constructor(
-    private reflector: Reflector,
-    private paystackIPS: string[] = [
-      "52.31.139.75",
-      "52.49.173.169",
-      "52.214.14.220",
-    ],
-  ) {}
+   static paystackIPS: string[] = [
+    "52.31.139.75",
+    "52.49.173.169",
+    "52.214.14.220",
+  ];
+  constructor(private reflector: Reflector) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
@@ -32,7 +30,8 @@ export class PaystackGuard implements CanActivate {
 
     const clientIp = request.ip || request.socket.remoteAddress;
 
-    const isAllowed = this.paystackIPS.includes(clientIp);
+
+    const isAllowed = PaystackGuard.paystackIPS.includes(clientIp);
 
     if (!isAllowed) {
       throw new ForbiddenException(`Access denied for IP: ${clientIp}`);

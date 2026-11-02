@@ -6,4 +6,6 @@ export class PrismaService {
   readonly db = db;
 
   readonly entities = db.orm.public;
+
+
 }

@@ -1,14 +1,15 @@
 import { Body, Controller, Logger, Post, Req, Res } from "@nestjs/common";
-import { Public } from "../../decorators/auth.decorator";
-import type { Response, Request, response } from "express";
-import { PaystackService } from "../../modules/payment/gateway/paystack.service";
+import type { Response } from "express";
+import type { AuthRequest } from "../../modules/auth/types/auth.types";
 import { AuthGuard } from "../../modules/permission/guards/auth.guard";
+import { SubscriptionService } from "../../modules/subscription/subscription.service";
 import { JwtService } from "@nestjs/jwt";
+import { CreateSubscriptionReqDto } from "./dto/subscription.dto";
 
 @Controller("subscriptions")
 export class SubscriptionController {
   constructor(
-    private paystack: PaystackService,
+    private subscription: SubscriptionService,
     private jwtService: JwtService,
     private authGuard: AuthGuard,
   ) {}
@@ -16,13 +17,13 @@ export class SubscriptionController {
   private logger = new Logger(SubscriptionController.name);
 
   @Post("")
-  @Public()
-  async subscribe(@Req() req: Request, @Res() res: Response) {
-    const event = req.body;
+  async subscribe(
+    @Req() req: AuthRequest,
+    @Res() res: Response,
+    @Body() dto: CreateSubscriptionReqDto,
+  ) {
+    const subscription = await this.subscription.subscribe(req.user.id, dto);
 
-    //  we could later update the user status to be a paid user or something and had some tiering
-    // this should be indepmotent
-    console.log("Request body for paystack webhook ", req.body);
-    res.send(200);
+   return {message: "subscription succuessfull", data: subscription, statusCode: 200}
   }
 }

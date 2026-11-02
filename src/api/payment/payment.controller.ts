@@ -1,4 +1,4 @@
-import { Body, Controller, Logger, Post, Req, Res } from "@nestjs/common";
+import { Body, Controller, Logger, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { Public } from "../../decorators/auth.decorator";
 import type { Response, Request, response } from "express";
 import { PaystackService } from "../../modules/payment/gateway/paystack.service";
@@ -6,12 +6,14 @@ import { AuthGuard } from "../../modules/permission/guards/auth.guard";
 import { InitalizePayementReqDto } from "./dto/payment.dto";
 import { JwtService } from "@nestjs/jwt";
 import { UnauthorizedException } from "@nestjs/common";
+import { IPaymentService } from "../../modules/payment/ipayment.service";
 import { AuthJWT } from "../../modules/auth/types/jwt.types";
+import { PaystackGuard } from "../../modules/permission/guards/paystack.ip-whitelist.guard";
 
 @Controller("payments")
 export class PaymentController {
   constructor(
-    private paystack: PaystackService,
+    private payment: IPaymentService,
     private jwtService: JwtService,
     private authGuard: AuthGuard,
   ) {}
@@ -21,12 +23,14 @@ export class PaymentController {
   // this has to be indempotent
   @Post("paystack/webhook/url")
   @Public()
+  @UseGuards(PaystackGuard)
   async paystackWebhook(@Req() req: Request, @Res() res: Response) {
     const event = req.body;
 
-    //  we could later update the user status to be a paid user or something and had some tiering
-    // this should be indepmotent
-    console.log("Request body for paystack webhook ", req.body);
+    console.log("Paystack webhook event", event , "\n\n\n")
+
+    // await this.payment.updatePaymentByReference()
+   
     res.send(200);
   }
 
@@ -47,11 +51,11 @@ export class PaymentController {
       throw new UnauthorizedException();
     }
 
-    const res = await this.paystack.initializeTransaction({
+    const res = await this.payment.initializeTransaction({
       email: dto.email,
       amount: 5000 * 100,
       callback_url: dto.callback_url ?? dto.callback_url,
-      reference: this.paystack.generatePaystackReference("SUB_REF", payload.id),
+      reference: this.payment.generatePaymentReference("SUB_REF", payload.id),
       metadata: {
         user_id: payload.id,
       },

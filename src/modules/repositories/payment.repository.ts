@@ -41,6 +41,24 @@ export class PaymentRepository {
     }
   }
 
+  async getPaymentByReference(reference: string) {
+    const payment = await this.prisma.entities.payments
+      .where({ reference: reference })
+      .first();
+    return payment;
+  }
+
+  async updatePaymentByReference(
+    reference: string,
+    input: {
+      status: string;
+      amount: number;
+      reference: string;
+      paidAt: string  | null ;
+      channel: string;
+      currency: string;
+    },
+  ) {}
   async getPaymentsBySubscriptionId(subscriptionId: string) {
     try {
       const subscriptions = await this.prisma.entities.payments
@@ -53,7 +71,6 @@ export class PaymentRepository {
     }
   }
 
-  
   async deleteById(id: string) {
     return withEntity(Entity.Payment, () =>
       this.prisma.entities.payments.where({ id: parseUuid(id) }).delete(),
