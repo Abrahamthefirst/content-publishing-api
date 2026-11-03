@@ -9,6 +9,7 @@ import { ArticleModule } from "./modules/article/article.module";
 import { LoggerModule } from "nestjs-pino";
 import { randomUUID } from "crypto";
 import { PaymentModule } from "./modules/payment/payment.module";
+import { UserModule } from "./modules/users/user.module";
 import { trace } from "@opentelemetry/api";
 
 @Module({
@@ -52,7 +53,7 @@ import { trace } from "@opentelemetry/api";
     AuthModule,
     ArticleModule,
     PaymentModule,
-   
+    UserModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
   controllers: [AppController],

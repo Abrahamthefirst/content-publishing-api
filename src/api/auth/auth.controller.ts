@@ -1,9 +1,18 @@
-import { Body, Controller, Get, Logger, Post, Res } from "@nestjs/common";
+import { Body, Controller, Get, Logger, Post, Res, Req } from "@nestjs/common";
 import { AuthService } from "../../modules/auth/auth.service";
 import { LoginReqBodyDTO, SignupReqBodyDTO } from "./dto/auth.dto";
 import { Public } from "../../decorators/auth.decorator";
-import type { Response } from "express";
+import type { Response, Request } from "express";
+import {
+  ApiBadRequestResponse,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiTags,
+} from "@nestjs/swagger";
 
+@ApiTags("auth")
 @Controller("auth")
 export class AuthController {
   constructor(private authService: AuthService) {}
@@ -12,6 +21,21 @@ export class AuthController {
 
   @Post("signin/basic")
   @Public()
+  @ApiOperation({
+    summary: "Sign in with email and password",
+    description: "Returns an access token and sets an httpOnly `refreshToken` cookie.",
+  })
+  @ApiCreatedResponse({
+    description: "Signed in",
+    schema: {
+      example: {
+        message: "Login Successfully",
+        data: { access_token: "eyJhbGciOi…", user: { id: "…", email: "jane@example.com" } },
+        status_code: "",
+      },
+    },
+  })
+  @ApiNotFoundResponse({ description: "Unknown email or wrong password" })
   async login(
     @Body() body: LoginReqBodyDTO,
     @Res({ passthrough: true }) res: Response,
@@ -22,7 +46,7 @@ export class AuthController {
       await this.authService.login(body);
 
     res.contentType("application/json");
-    res.cookie("refresh_token", refresh_token, {
+    res.cookie("refreshToken", refresh_token, {
       expires: new Date(Date.now() + 2592000000),
       path: "/",
       httpOnly: true,
@@ -31,16 +55,35 @@ export class AuthController {
     return {
       message: "Login Successfully",
       data: { access_token, user },
-      status_code: "",
+      status_code: 200,
     };
   }
 
   @Post("signup")
   @Public()
+  @ApiOperation({ summary: "Create an account" })
+  @ApiCreatedResponse({ description: "Account created; the new user is returned in `data.user`" })
+  @ApiBadRequestResponse({ description: "Validation failed" })
   async signup(@Body() body: SignupReqBodyDTO) {
     const res = await this.authService.signup(body);
     console.log("Signup Response ", res);
 
-    return { message: "", data: {user: res}, status_code: "" };
+    return { message: "", data: { user: res }, status_code: "" };
+  }
+
+  @Post("refresh")
+  @Public()
+  @ApiCookieAuth("refreshToken")
+  @ApiOperation({ summary: "Exchange the refresh token cookie for a new access token" })
+  @ApiCreatedResponse({
+    description: "New access token",
+    schema: { example: { message: "", data: { access_token: "eyJhbGciOi…" }, status_code: "" } },
+  })
+  async refresh(@Req() req: Request) {
+    const refreshToken = req.cookies?.["refreshToken"];
+
+    const { access_token } = await this.authService.refreshAuth(refreshToken);
+
+    return { message: "", data: { access_token }, status_code: "" };
   }
 }

@@ -9,7 +9,16 @@ import { UnauthorizedException } from "@nestjs/common";
 import { IPaymentService } from "../../modules/payment/ipayment.service";
 import { AuthJWT } from "../../modules/auth/types/jwt.types";
 import { PaystackGuard } from "../../modules/permission/guards/paystack.ip-whitelist.guard";
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from "@nestjs/swagger";
 
+@ApiTags("payments")
 @Controller("payments")
 export class PaymentController {
   constructor(
@@ -24,6 +33,11 @@ export class PaymentController {
   @Post("paystack/webhook/url")
   @Public()
   @UseGuards(PaystackGuard)
+  @ApiOperation({
+    summary: "Paystack webhook receiver",
+    description: "Called by Paystack only; requests from non-Paystack IPs are rejected.",
+  })
+  @ApiOkResponse({ description: "Event acknowledged" })
   async paystackWebhook(@Req() req: Request, @Res() res: Response) {
     const event = req.body;
 
@@ -36,6 +50,10 @@ export class PaymentController {
 
   @Post("paystack/initalize")
   @Public()
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Start a Paystack transaction for the current user" })
+  @ApiCreatedResponse({ description: "Paystack initialization response (contains the checkout URL)" })
+  @ApiUnauthorizedResponse({ description: "Missing or invalid access token" })
   async paymentInitalize(
     @Req() request: Request,
     @Body() dto: InitalizePayementReqDto,

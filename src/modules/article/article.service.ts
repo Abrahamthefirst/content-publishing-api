@@ -30,7 +30,7 @@ export class ArticleService {
     const article = await this.articleRepository.create({
       ...input,
       authorId: userId,
-      status: "DRAFT",
+      status: "DRAFTED",
     });
 
     return article;

@@ -3,6 +3,7 @@ import { PrismaService } from "../../prisma.service";
 import { parseUuid } from "../../utils/uuid";
 import { Entity } from "../../entities/entities";
 import { withEntity } from "../../errors/prisma-entity";
+import type { PaystackTransactionStatus } from "../payment/types/payment.types";
 
 @Injectable()
 export class PaymentRepository {
@@ -16,7 +17,8 @@ export class PaymentRepository {
       amount: number;
       currency: string;
       paidAt: string;
-      status: string;
+      status: PaystackTransactionStatus;
+      channel?: string;
     },
   ) {
     const { subscriptionId, paidAt, ...rest } = input;
@@ -51,7 +53,7 @@ export class PaymentRepository {
   async updatePaymentByReference(
     reference: string,
     input: {
-      status: string;
+      status: PaystackTransactionStatus;
       amount: number;
       reference: string;
       paidAt: string  | null ;

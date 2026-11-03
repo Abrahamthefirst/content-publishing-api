@@ -25,9 +25,20 @@ export class UserRepository {
 
   async getById(id: string) {
     try {
-      const user = await this.prisma.entities.users.first({
-        id: parseUuid(id),
-      });
+      const user = await this.prisma.entities.users
+        .select("id", "email", "username", "type")
+        .include("subscriptions", (s) =>
+          s
+            .where({ status: "ACTIVE" })
+            .where((s) => s.endDate.gt(new Date()))
+            .select("tier", "status", "endDate")
+            .orderBy((s) => s.endDate.desc())
+            .take(1),
+        )
+        .first({
+          id: parseUuid(id),
+        });
+
       return user;
     } catch (error) {
       throw error;
@@ -36,9 +47,19 @@ export class UserRepository {
 
   async getByEmail(email: string) {
     try {
-      const user = await this.prisma.entities.users.first({
-        email,
-      });
+      const user = await this.prisma.entities.users
+        .select("id", "email", "username", "type", "password")
+        .include("subscriptions", (s) =>
+          s
+            .where({ status: "ACTIVE" })
+            .where((s) => s.endDate.gt(new Date()))
+            .select("tier", "status", "endDate")
+            .orderBy((s) => s.endDate.desc())
+            .take(1),
+        )
+        .first({
+          email,
+        });
 
       return user;
     } catch (error) {
@@ -46,15 +67,18 @@ export class UserRepository {
     }
   }
 
-
   async updateRole(id: string, role: USER_ROLE) {
     return withEntity(Entity.User, () =>
-      this.prisma.entities.users.where({id: parseUuid(id)}).update({type: role}),
+      this.prisma.entities.users
+        .where({ id: parseUuid(id) })
+        .update({ type: role }),
     );
   }
-   async updateUser(id: string, input: {username?: string, type?: string}) {
+  async updateUser(id: string, input: { username?: string; type?: USER_ROLE }) {
     return withEntity(Entity.User, () =>
-      this.prisma.entities.users.where({id: parseUuid(id)}).update({...input}),
+      this.prisma.entities.users
+        .where({ id: parseUuid(id) })
+        .update({ ...input }),
     );
   }
 
@@ -63,5 +87,4 @@ export class UserRepository {
       this.prisma.entities.users.where({ id: parseUuid(id) }).delete(),
     );
   }
-
 }

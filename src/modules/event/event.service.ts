@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { parseUuid } from "../../utils/uuid";
 import { EventRepository } from "../repositories/event.repository";
 import { EVENT_STATUS } from "./types/event.types";
+import type { ARTICLE_EVENT } from "../article/types/article.types";
 import { AuthRequest } from "../auth/types/auth.types";
 @Injectable()
 export class EventService {
@@ -11,7 +12,7 @@ export class EventService {
     actorId: string;
     articleId?: string;
     status: EVENT_STATUS;
-    event: string;
+    event: ARTICLE_EVENT;
     resolvedAt?: string;
   }) {
     const article = await this.eventRepository.create({

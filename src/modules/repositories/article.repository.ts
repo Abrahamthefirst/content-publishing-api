@@ -11,7 +11,7 @@ export class ArticleRepository {
     title: string;
     authorId: string;
     content: string;
-    status: string;
+    status?: ARTICLE_STATUS;
   }) {
     const article = await this.prisma.entities.articles.create({
       ...input,

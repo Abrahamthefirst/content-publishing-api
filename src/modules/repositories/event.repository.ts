@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma.service";
 import { parseUuid } from "../../utils/uuid";
 import { EVENT_STATUS } from "../event/types/event.types";
+import type { ARTICLE_EVENT } from "../article/types/article.types";
 
 @Injectable()
 export class EventRepository {
@@ -13,14 +14,14 @@ export class EventRepository {
     actorId: string;
     articleId?: string;
     status: EVENT_STATUS;
-    event: string;
+    event: ARTICLE_EVENT;
     resolvedAt?: string;
   }) {
     const event = await this.prisma.entities.events.create({
       ...input,
       status: input.status,
       event: input.event,
-      resolvedAt: parseUuid(input.resolvedAt),
+      resolvedAt: input.resolvedAt ? new Date(input.resolvedAt) : null,
       articleId: parseUuid(input.articleId),
       actorId: parseUuid(input.actorId),
     });
@@ -37,7 +38,7 @@ export class EventRepository {
       .where({ id: parseUuid(id) })
       .update({
         status: input.status,
-        resolvedAt: parseUuid(input.resolvedAt),
+        resolvedAt: input.resolvedAt ? new Date(input.resolvedAt) : undefined,
       });
 
     return event;
@@ -64,7 +65,7 @@ export class EventRepository {
   }
 
   async updateStatus(id: string, status: EVENT_STATUS) {
-    const article = await this.prisma.entities.articles
+    const article = await this.prisma.entities.events
       .where({ id: parseUuid(id) })
       .update({ status: status });
 
@@ -78,7 +79,7 @@ export class EventRepository {
   }
 
   filterQueryBuilder(filters: { status?: EVENT_STATUS; actorId?: string }) {
-    let query = this.prisma.entities.articles;
+    let query = this.prisma.entities.events;
 
     if (filters.status) {
       query = query.where({ status: filters.status });

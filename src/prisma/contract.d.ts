@@ -30,7 +30,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'1cad1552fda24ed27e09487a4a70e440f846f1b155d25580889ca2764608c835'>;
+  StorageHashBase<'633951df0dc2c63a9fd68e07a6cb70eebc302bfe78ef4a8fd69c871bfd4477b1'>;
 export type ExecutionHash =
   ExecutionHashBase<'7f9096618e9bc322140f8fa10cfef71d5bf93354a9fedaece159230db5b9ad10'>;
 export type ProfileHash =
@@ -151,7 +151,8 @@ export type FieldOutputTypes = {
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly content: CodecTypes['pg/text@1']['output'] | null;
       readonly authorId: Char<36>;
-      readonly status: CodecTypes['pg/text@1']['output'];
+      readonly status:
+        'DRAFTED' | 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED' | 'RESUBMITTED' | 'ARCHIVED';
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
@@ -159,8 +160,15 @@ export type FieldOutputTypes = {
       readonly id: Char<36>;
       readonly actorId: Char<36>;
       readonly articleId: Char<36> | null;
-      readonly event: CodecTypes['pg/text@1']['output'];
-      readonly status: CodecTypes['pg/text@1']['output'] | null;
+      readonly event:
+        | 'DRAFT_ARTICLE'
+        | 'SUBMIT_ARTICLE'
+        | 'REVIEW_ARTICLE'
+        | 'PUBLISH_ARTICLE'
+        | 'REJECT_ARTICLE'
+        | 'RESUBMIT_ARTICLE'
+        | 'ARCHIVE_ARTICLE';
+      readonly status: 'PENDING' | 'RESOLVED' | 'REJECTED' | null;
       readonly resolvedById: Char<36> | null;
       readonly resolvedAt: CodecTypes['pg/timestamp@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
@@ -173,15 +181,27 @@ export type FieldOutputTypes = {
       readonly reference: CodecTypes['pg/text@1']['output'];
       readonly amount: CodecTypes['pg/int4@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly channel: CodecTypes['pg/text@1']['output'] | null;
       readonly paidAt: CodecTypes['pg/timestamp@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly status: CodecTypes['pg/text@1']['output'];
+      readonly status:
+        | 'pending'
+        | 'ongoing'
+        | 'processing'
+        | 'queued'
+        | 'success'
+        | 'failed'
+        | 'abandoned'
+        | 'reversed';
     };
     readonly subscriptions: {
       readonly id: Char<36>;
       readonly userId: Char<36>;
-      readonly tier: CodecTypes['pg/text@1']['output'];
+      readonly tier: 'STARTER' | 'PRO' | 'ELITE';
+      readonly status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+      readonly cancelledAt: CodecTypes['pg/timestamp@1']['output'] | null;
+      readonly endDate: CodecTypes['pg/timestamp@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
@@ -190,7 +210,7 @@ export type FieldOutputTypes = {
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly username: CodecTypes['pg/text@1']['output'] | null;
       readonly password: CodecTypes['pg/text@1']['output'] | null;
-      readonly type: CodecTypes['pg/text@1']['output'];
+      readonly type: 'USER' | 'ADMIN' | 'AUTHOR';
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
@@ -203,7 +223,8 @@ export type FieldInputTypes = {
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly content: CodecTypes['pg/text@1']['input'] | null;
       readonly authorId: CodecTypes['sql/char@1']['input'];
-      readonly status: CodecTypes['pg/text@1']['input'];
+      readonly status:
+        'DRAFTED' | 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED' | 'RESUBMITTED' | 'ARCHIVED';
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
@@ -211,8 +232,15 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly actorId: CodecTypes['sql/char@1']['input'];
       readonly articleId: CodecTypes['sql/char@1']['input'] | null;
-      readonly event: CodecTypes['pg/text@1']['input'];
-      readonly status: CodecTypes['pg/text@1']['input'] | null;
+      readonly event:
+        | 'DRAFT_ARTICLE'
+        | 'SUBMIT_ARTICLE'
+        | 'REVIEW_ARTICLE'
+        | 'PUBLISH_ARTICLE'
+        | 'REJECT_ARTICLE'
+        | 'RESUBMIT_ARTICLE'
+        | 'ARCHIVE_ARTICLE';
+      readonly status: 'PENDING' | 'RESOLVED' | 'REJECTED' | null;
       readonly resolvedById: CodecTypes['sql/char@1']['input'] | null;
       readonly resolvedAt: CodecTypes['pg/timestamp@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
@@ -225,15 +253,27 @@ export type FieldInputTypes = {
       readonly reference: CodecTypes['pg/text@1']['input'];
       readonly amount: CodecTypes['pg/int4@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly channel: CodecTypes['pg/text@1']['input'] | null;
       readonly paidAt: CodecTypes['pg/timestamp@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly status: CodecTypes['pg/text@1']['input'];
+      readonly status:
+        | 'pending'
+        | 'ongoing'
+        | 'processing'
+        | 'queued'
+        | 'success'
+        | 'failed'
+        | 'abandoned'
+        | 'reversed';
     };
     readonly subscriptions: {
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly userId: CodecTypes['sql/char@1']['input'];
-      readonly tier: CodecTypes['pg/text@1']['input'];
+      readonly tier: 'STARTER' | 'PRO' | 'ELITE';
+      readonly status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+      readonly cancelledAt: CodecTypes['pg/timestamp@1']['input'] | null;
+      readonly endDate: CodecTypes['pg/timestamp@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
@@ -242,7 +282,7 @@ export type FieldInputTypes = {
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly username: CodecTypes['pg/text@1']['input'] | null;
       readonly password: CodecTypes['pg/text@1']['input'] | null;
-      readonly type: CodecTypes['pg/text@1']['input'];
+      readonly type: 'USER' | 'ADMIN' | 'AUTHOR';
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
@@ -255,7 +295,8 @@ export type StorageColumnTypes = {
       readonly content: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly id: Char<36>;
-      readonly status: CodecTypes['pg/text@1']['output'];
+      readonly status:
+        'DRAFTED' | 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED' | 'RESUBMITTED' | 'ARCHIVED';
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
@@ -263,29 +304,48 @@ export type StorageColumnTypes = {
       readonly actorId: Char<36>;
       readonly articleId: Char<36> | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
-      readonly event: CodecTypes['pg/text@1']['output'];
+      readonly event:
+        | 'DRAFT_ARTICLE'
+        | 'SUBMIT_ARTICLE'
+        | 'REVIEW_ARTICLE'
+        | 'PUBLISH_ARTICLE'
+        | 'REJECT_ARTICLE'
+        | 'RESUBMIT_ARTICLE'
+        | 'ARCHIVE_ARTICLE';
       readonly id: Char<36>;
       readonly resolvedAt: CodecTypes['pg/timestamp@1']['output'] | null;
       readonly resolvedById: Char<36> | null;
-      readonly status: CodecTypes['pg/text@1']['output'] | null;
+      readonly status: 'PENDING' | 'RESOLVED' | 'REJECTED' | null;
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
     readonly payments: {
       readonly amount: CodecTypes['pg/int4@1']['output'];
+      readonly channel: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly id: Char<36>;
       readonly paidAt: CodecTypes['pg/timestamp@1']['output'] | null;
       readonly reference: CodecTypes['pg/text@1']['output'];
-      readonly status: CodecTypes['pg/text@1']['output'];
+      readonly status:
+        | 'pending'
+        | 'ongoing'
+        | 'processing'
+        | 'queued'
+        | 'success'
+        | 'failed'
+        | 'abandoned'
+        | 'reversed';
       readonly subscriptionId: Char<36> | null;
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly userId: Char<36>;
     };
     readonly subscriptions: {
+      readonly cancelledAt: CodecTypes['pg/timestamp@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
+      readonly endDate: CodecTypes['pg/timestamp@1']['output'] | null;
       readonly id: Char<36>;
-      readonly tier: CodecTypes['pg/text@1']['output'];
+      readonly status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+      readonly tier: 'STARTER' | 'PRO' | 'ELITE';
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly userId: Char<36>;
     };
@@ -294,7 +354,7 @@ export type StorageColumnTypes = {
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly id: Char<36>;
       readonly password: CodecTypes['pg/text@1']['output'] | null;
-      readonly type: CodecTypes['pg/text@1']['output'];
+      readonly type: 'USER' | 'ADMIN' | 'AUTHOR';
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly username: CodecTypes['pg/text@1']['output'] | null;
     };
@@ -307,7 +367,8 @@ export type StorageColumnInputTypes = {
       readonly content: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly id: CodecTypes['sql/char@1']['input'];
-      readonly status: CodecTypes['pg/text@1']['input'];
+      readonly status:
+        'DRAFTED' | 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED' | 'RESUBMITTED' | 'ARCHIVED';
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
@@ -315,29 +376,48 @@ export type StorageColumnInputTypes = {
       readonly actorId: CodecTypes['sql/char@1']['input'];
       readonly articleId: CodecTypes['sql/char@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
-      readonly event: CodecTypes['pg/text@1']['input'];
+      readonly event:
+        | 'DRAFT_ARTICLE'
+        | 'SUBMIT_ARTICLE'
+        | 'REVIEW_ARTICLE'
+        | 'PUBLISH_ARTICLE'
+        | 'REJECT_ARTICLE'
+        | 'RESUBMIT_ARTICLE'
+        | 'ARCHIVE_ARTICLE';
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly resolvedAt: CodecTypes['pg/timestamp@1']['input'] | null;
       readonly resolvedById: CodecTypes['sql/char@1']['input'] | null;
-      readonly status: CodecTypes['pg/text@1']['input'] | null;
+      readonly status: 'PENDING' | 'RESOLVED' | 'REJECTED' | null;
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
     readonly payments: {
       readonly amount: CodecTypes['pg/int4@1']['input'];
+      readonly channel: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly paidAt: CodecTypes['pg/timestamp@1']['input'] | null;
       readonly reference: CodecTypes['pg/text@1']['input'];
-      readonly status: CodecTypes['pg/text@1']['input'];
+      readonly status:
+        | 'pending'
+        | 'ongoing'
+        | 'processing'
+        | 'queued'
+        | 'success'
+        | 'failed'
+        | 'abandoned'
+        | 'reversed';
       readonly subscriptionId: CodecTypes['sql/char@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly userId: CodecTypes['sql/char@1']['input'];
     };
     readonly subscriptions: {
+      readonly cancelledAt: CodecTypes['pg/timestamp@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
+      readonly endDate: CodecTypes['pg/timestamp@1']['input'] | null;
       readonly id: CodecTypes['sql/char@1']['input'];
-      readonly tier: CodecTypes['pg/text@1']['input'];
+      readonly status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
+      readonly tier: 'STARTER' | 'PRO' | 'ELITE';
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly userId: CodecTypes['sql/char@1']['input'];
     };
@@ -346,7 +426,7 @@ export type StorageColumnInputTypes = {
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly password: CodecTypes['pg/text@1']['input'] | null;
-      readonly type: CodecTypes['pg/text@1']['input'];
+      readonly type: 'USER' | 'ADMIN' | 'AUTHOR';
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly username: CodecTypes['pg/text@1']['input'] | null;
     };
@@ -400,7 +480,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFTED'>;
                   };
                 };
                 readonly createdAt: {
@@ -417,8 +497,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'articles_authorId_idx_e47547ed';
+                  readonly prefix: 'articles_authorId_idx';
+                  readonly columns: readonly ['authorId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'articles';
+                    readonly columns: readonly ['authorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly events: {
               columns: {
@@ -479,8 +579,64 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'events_actorId_idx_a58f6b4b';
+                  readonly prefix: 'events_actorId_idx';
+                  readonly columns: readonly ['actorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'events_resolvedById_idx_fc75edc7';
+                  readonly prefix: 'events_resolvedById_idx';
+                  readonly columns: readonly ['resolvedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'events_articleId_idx_3dd188a0';
+                  readonly prefix: 'events_articleId_idx';
+                  readonly columns: readonly ['articleId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'events';
+                    readonly columns: readonly ['actorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'events';
+                    readonly columns: readonly ['resolvedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'events';
+                    readonly columns: readonly ['articleId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'articles';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly payments: {
               columns: {
@@ -517,6 +673,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly channel: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly paidAt: {
                   readonly nativeType: 'timestamp';
                   readonly codecId: 'pg/timestamp@1';
@@ -537,12 +698,54 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['reference'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'payments_userId_idx_a489d58a';
+                  readonly prefix: 'payments_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'payments_subscriptionId_idx_edbe96bf';
+                  readonly prefix: 'payments_subscriptionId_idx';
+                  readonly columns: readonly ['subscriptionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'payments';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'payments';
+                    readonly columns: readonly ['subscriptionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscriptions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly subscriptions: {
               columns: {
@@ -563,6 +766,25 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                };
+                readonly cancelledAt: {
+                  readonly nativeType: 'timestamp';
+                  readonly codecId: 'pg/timestamp@1';
+                  readonly nullable: true;
+                };
+                readonly endDate: {
+                  readonly nativeType: 'timestamp';
+                  readonly codecId: 'pg/timestamp@1';
+                  readonly nullable: true;
+                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz@1';
@@ -577,8 +799,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'subscriptions_userId_idx_a489d58a';
+                  readonly prefix: 'subscriptions_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'subscriptions';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly users: {
               columns: {
@@ -609,7 +851,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'USER'>;
                   };
                 };
                 readonly createdAt: {
@@ -628,6 +870,60 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['email'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+          };
+          readonly valueSet: {
+            readonly article_event: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'DRAFT_ARTICLE',
+                'SUBMIT_ARTICLE',
+                'REVIEW_ARTICLE',
+                'PUBLISH_ARTICLE',
+                'REJECT_ARTICLE',
+                'RESUBMIT_ARTICLE',
+                'ARCHIVE_ARTICLE',
+              ];
+            };
+            readonly article_status: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'DRAFTED',
+                'PENDING_REVIEW',
+                'PUBLISHED',
+                'REJECTED',
+                'RESUBMITTED',
+                'ARCHIVED',
+              ];
+            };
+            readonly event_status: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'RESOLVED', 'REJECTED'];
+            };
+            readonly payment_status: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'pending',
+                'ongoing',
+                'processing',
+                'queued',
+                'success',
+                'failed',
+                'abandoned',
+                'reversed',
+              ];
+            };
+            readonly subscription_status: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'ACTIVE', 'CANCELLED', 'EXPIRED'];
+            };
+            readonly subscription_tier: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['STARTER', 'PRO', 'ELITE'];
+            };
+            readonly user_role: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['USER', 'ADMIN', 'AUTHOR'];
             };
           };
         };
@@ -874,6 +1170,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly channel: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly paidAt: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamp@1' };
@@ -925,6 +1225,7 @@ type ContractBase = Omit<
                 readonly reference: { readonly column: 'reference' };
                 readonly amount: { readonly column: 'amount' };
                 readonly currency: { readonly column: 'currency' };
+                readonly channel: { readonly column: 'channel' };
                 readonly paidAt: { readonly column: 'paidAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -953,6 +1254,18 @@ type ContractBase = Omit<
               readonly tier: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamp@1' };
+              };
+              readonly endDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/timestamp@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
@@ -994,6 +1307,9 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly userId: { readonly column: 'userId' };
                 readonly tier: { readonly column: 'tier' };
+                readonly status: { readonly column: 'status' };
+                readonly cancelledAt: { readonly column: 'cancelledAt' };
+                readonly endDate: { readonly column: 'endDate' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
@@ -1104,6 +1420,77 @@ type ContractBase = Omit<
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
+          };
+        };
+        readonly enum: {
+          readonly user_role: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'USER'; readonly value: 'USER' },
+              { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
+              { readonly name: 'AUTHOR'; readonly value: 'AUTHOR' },
+            ];
+          };
+          readonly article_status: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'DRAFTED'; readonly value: 'DRAFTED' },
+              { readonly name: 'PENDING_REVIEW'; readonly value: 'PENDING_REVIEW' },
+              { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'RESUBMITTED'; readonly value: 'RESUBMITTED' },
+              { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
+            ];
+          };
+          readonly article_event: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'DRAFT_ARTICLE'; readonly value: 'DRAFT_ARTICLE' },
+              { readonly name: 'SUBMIT_ARTICLE'; readonly value: 'SUBMIT_ARTICLE' },
+              { readonly name: 'REVIEW_ARTICLE'; readonly value: 'REVIEW_ARTICLE' },
+              { readonly name: 'PUBLISH_ARTICLE'; readonly value: 'PUBLISH_ARTICLE' },
+              { readonly name: 'REJECT_ARTICLE'; readonly value: 'REJECT_ARTICLE' },
+              { readonly name: 'RESUBMIT_ARTICLE'; readonly value: 'RESUBMIT_ARTICLE' },
+              { readonly name: 'ARCHIVE_ARTICLE'; readonly value: 'ARCHIVE_ARTICLE' },
+            ];
+          };
+          readonly event_status: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'RESOLVED'; readonly value: 'RESOLVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            ];
+          };
+          readonly subscription_tier: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'STARTER'; readonly value: 'STARTER' },
+              { readonly name: 'PRO'; readonly value: 'PRO' },
+              { readonly name: 'ELITE'; readonly value: 'ELITE' },
+            ];
+          };
+          readonly subscription_status: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+              { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },
+            ];
+          };
+          readonly payment_status: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'pending' },
+              { readonly name: 'ONGOING'; readonly value: 'ongoing' },
+              { readonly name: 'PROCESSING'; readonly value: 'processing' },
+              { readonly name: 'QUEUED'; readonly value: 'queued' },
+              { readonly name: 'SUCCESS'; readonly value: 'success' },
+              { readonly name: 'FAILED'; readonly value: 'failed' },
+              { readonly name: 'ABANDONED'; readonly value: 'abandoned' },
+              { readonly name: 'REVERSED'; readonly value: 'reversed' },
+            ];
           };
         };
       };

@@ -1,3 +1,4 @@
+import type { PaystackTransactionStatus } from "./types/payment.types";
 import { Injectable, Logger } from "@nestjs/common";
 import { PaystackInitializeTransactionResData } from "./types/payment.types";
 import { HttpResponse } from "@nestjs/http-client";
@@ -24,7 +25,7 @@ export abstract class IPaymentService {
     reference: string,
     input: {
       currency: string;
-      status: string;
+      status: PaystackTransactionStatus;
       amount: number;
       reference: string;
       paidAt: string;

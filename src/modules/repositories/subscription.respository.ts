@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma.service";
-import type { USER_ROLE } from "../users/types/user.types";
+import type { SubscriptionTier } from "../subscription/utils/subscription.utils";
 import { parseUuid } from "../../utils/uuid";
 import { Entity } from "../../entities/entities";
 import { withEntity } from "../../errors/prisma-entity";
@@ -9,7 +9,7 @@ import { withEntity } from "../../errors/prisma-entity";
 export class SubscriptionRepository {
   constructor(private prisma: PrismaService) {}
 
-  async create(input: { userId: string; tier: string }) {
+  async create(input: { userId: string; tier: SubscriptionTier }) {
     return withEntity(Entity.Subscription, () =>
       this.prisma.entities.subscriptions.create({
         userId: parseUuid(input.userId),
@@ -41,7 +41,7 @@ export class SubscriptionRepository {
     }
   }
 
-  async getSubscriptionsByTier(tier: string) {
+  async getSubscriptionsByTier(tier: SubscriptionTier) {
     try {
       const subscriptions = await this.prisma.entities.subscriptions
         .where({ tier: tier })

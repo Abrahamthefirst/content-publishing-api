@@ -1,4 +1,9 @@
-import { ArgumentsHost, ExceptionFilter, Catch, HttpException } from "@nestjs/common";
+import {
+  ArgumentsHost,
+  ExceptionFilter,
+  Catch,
+  HttpException,
+} from "@nestjs/common";
 import { Response } from "express";
 
 @Catch()
@@ -7,13 +12,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
 
+    if (exception instanceof HttpException) {
+      const status = exception.getStatus();
+      console.log("Exception inception: ", exception.message);
 
-    if(exception instanceof HttpException){
-        const status = exception.getStatus()
-        response.status(status)
-        response.json({message: exception.message, statusCode: status})
+      response.status(status);
+      response.json({ message: exception.message, statusCode: status, error: exception.name });
     }
-
-    console.log("Exception inception: ", exception)
   }
 }

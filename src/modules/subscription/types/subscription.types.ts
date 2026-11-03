@@ -1,0 +1,7 @@
+export enum SUBSCRIPTION_TIER {
+  STARTER = "STARTER",
+  PRO = "PRO",
+  ELITE = "ELITE",
+}
+
+export const SUBSCRIPTION_TIER_LIST = Object.values(SUBSCRIPTION_TIER);

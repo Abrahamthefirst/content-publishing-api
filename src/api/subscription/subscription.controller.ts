@@ -5,7 +5,17 @@ import { AuthGuard } from "../../modules/permission/guards/auth.guard";
 import { SubscriptionService } from "../../modules/subscription/subscription.service";
 import { JwtService } from "@nestjs/jwt";
 import { CreateSubscriptionReqDto } from "./dto/subscription.dto";
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from "@nestjs/swagger";
 
+@ApiTags("subscriptions")
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: "Missing or invalid access token" })
 @Controller("subscriptions")
 export class SubscriptionController {
   constructor(
@@ -17,6 +27,8 @@ export class SubscriptionController {
   private logger = new Logger(SubscriptionController.name);
 
   @Post("")
+  @ApiOperation({ summary: "Subscribe the current user to a tier" })
+  @ApiCreatedResponse({ description: "Subscription created" })
   async subscribe(
     @Req() req: AuthRequest,
     @Res() res: Response,

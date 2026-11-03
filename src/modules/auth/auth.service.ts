@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { UserRepository } from "../repositories/user.repository";
 import { comparePassword, hashPassword } from "../../utils/password";
 import { JwtService } from "@nestjs/jwt";
@@ -29,10 +34,13 @@ export class AuthService {
       throw new NotFoundException("Invalid Credentials");
     }
 
+    const activeSub = user.subscriptions[0];
     const payload: AuthJWT = {
       id: user.id,
       email: user.email,
       account_type: user.type as USER_ROLE,
+      sub_tier: activeSub?.tier,
+      sub_status: activeSub?.status,
     };
 
     const accessToken = this.jwtService.sign(payload);
@@ -77,13 +85,43 @@ export class AuthService {
     }
   }
 
-  async updateUser(id: string, input: { username: string; type: string }) {
+  async updateUser(id: string, input: { username: string; type: USER_ROLE }) {
     try {
       const user = await this.userRepo.updateUser(id, input);
       return user;
     } catch (error) {
       throw error;
     }
+  }
+
+  async refreshAuth(token: string | undefined) {
+    if (!token) {
+      throw new UnauthorizedException();
+    }
+
+    let claims: AuthJWT;
+    try {
+      claims = await this.jwtService.verifyAsync<AuthJWT>(token, {
+        secret: process.env.JWT_REFRESH_SECRET,
+      });
+    } catch {
+      throw new UnauthorizedException();
+    }
+    const user = await this.userRepo.getById(claims.id);
+
+    if (!user) {
+      throw new NotFoundException("user not found");
+    }
+    const activeSub = user.subscriptions[0];
+    const payload: AuthJWT = {
+      id: user.id,
+      email: user.email,
+      account_type: user.type as USER_ROLE,
+      sub_tier: activeSub?.tier,
+      sub_status: activeSub?.status,
+    };
+
+    return { access_token: this.jwtService.sign(payload) };
   }
 
   async forgotPassword(input: { email: string }) {}

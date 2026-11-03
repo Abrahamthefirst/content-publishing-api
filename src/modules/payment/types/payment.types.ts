@@ -34,15 +34,18 @@ export type PaystackInitializeTransactionRes = {
   data: PaystackInitializeTransactionResData;
 };
 
-export type PaystackTransactionStatus =
-  | "success"
-  | "failed"
-  | "abandoned"
-  | "ongoing"
-  | "pending"
-  | "processing"
-  | "queued"
-  | "reversed";
+// Paystack's transaction statuses; also the payment_status enum in src/prisma/contract.ts.
+export const PAYMENT_STATUS_LIST = [
+  "pending",
+  "ongoing",
+  "processing",
+  "queued",
+  "success",
+  "failed",
+  "abandoned",
+  "reversed",
+] as const;
+export type PaystackTransactionStatus = (typeof PAYMENT_STATUS_LIST)[number];
 
 export type PaystackTransactionLog = {
   start_time: number;

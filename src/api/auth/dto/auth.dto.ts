@@ -1,27 +1,35 @@
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsIn, IsString, IsEmail, IsUrl, IsOptional } from "class-validator";
-import { EVENT_STATUS_LIST } from "../../../modules/event/types/event.types";
+import { USER_ROLE, USER_ROLE_LIST } from "../../../modules/users/types/user.types";
 
 export class LoginReqBodyDTO {
+  @ApiProperty({ example: "jane@example.com" })
   @IsEmail()
   email: string;
 
+  @ApiProperty({ example: "Passw0rd!", format: "password" })
   @IsString()
   password: string;
 }
 
 export class SignupReqBodyDTO {
+  @ApiProperty({ example: "jane@example.com" })
   @IsEmail()
   email: string;
 
+  @ApiProperty({ example: "Passw0rd!", format: "password" })
   @IsString()
   password: string;
 
+  @ApiProperty({ example: "jane" })
   @IsString()
   username: string;
 
-  @IsIn(["USER", "ADMIN", "AUTHOR"])
-  account_type: string;
+  @ApiProperty({ enum: USER_ROLE_LIST, example: USER_ROLE.USER })
+  @IsIn(USER_ROLE_LIST)
+  account_type: USER_ROLE;
 
+  @ApiPropertyOptional({ example: "https://app.example.com/welcome" })
   @IsUrl()
   @IsOptional()
   callback_url?: string;
