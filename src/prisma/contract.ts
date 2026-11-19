@@ -1,4 +1,8 @@
-import { defineContract, enumType, member } from "@prisma/orm-postgres/contract-builder";
+import {
+  defineContract,
+  enumType,
+  member,
+} from "@prisma/orm-postgres/contract-builder";
 
 // Domain enums: stored as text, enforced by a CHECK constraint. Keep these in
 // sync with the app-side lists (src/prisma/enums.test.ts checks this).
@@ -100,6 +104,64 @@ export const contract = defineContract({}, ({ field, model, rel }) => {
     },
   });
 
+  const saved = model("saved", {
+    fields: {
+      id: field.id.uuidv7String(),
+      userId: field.uuidString(),
+      articleId: field.uuidString(),
+
+      createdAt: field.temporal.createdAt(),
+    },
+  });
+
+  const payoutAccounts = model("payout_accounts", {
+    fields: {
+      id: field.id.uuidv7String(),
+      userId: field.uuidString().unique(),
+      recipientCode: field.text(),
+      bankCode: field.text(),
+      bankName: field.text(),
+      accountName: field.text().optional(),
+      accountNumberLast4: field.text(),
+      createdAt: field.temporal.createdAt(),
+      updatedAt: field.temporal.updatedAt(),
+    },
+  });
+
+  // Threaded responses. parentId null = responds to the article; otherwise a
+  // reply to that response. articleId is set on every row (replies included)
+  // so a whole thread loads in one query. Deletes are soft (deletedAt) so a
+  // removed response doesn't take its replies with it.
+  const responses = model("responses", {
+    fields: {
+      id: field.id.uuidv7String(),
+      articleId: field.uuidString(),
+      userId: field.uuidString(),
+      parentId: field.uuidString().optional(),
+      content: field.text(),
+      deletedAt: field.temporal.timestamp().optional(),
+      createdAt: field.temporal.createdAt(),
+      updatedAt: field.temporal.updatedAt(),
+    },
+  }).sql(({ cols, constraints }) => ({
+    // Thread loads: where articleId = ? order by createdAt. FK indexes on
+    // userId/parentId are added automatically.
+    indexes: [constraints.index([cols.articleId, cols.createdAt])],
+  }));
+
+  // One row per article + device: the unique constraint is what makes a view
+  // "unique". The leading articleId column also serves per-article counts.
+  const articleViews = model("article_views", {
+    fields: {
+      id: field.id.uuidv7String(),
+      articleId: field.uuidString(),
+      deviceId: field.uuidString(),
+      createdAt: field.temporal.createdAt(),
+    },
+  }).attributes(({ fields, constraints }) => ({
+    uniques: [constraints.unique([fields.articleId, fields.deviceId])],
+  }));
+
   const subscriptions = model("subscriptions", {
     fields: {
       id: field.id.uuidv7String(),
@@ -107,6 +169,11 @@ export const contract = defineContract({}, ({ field, model, rel }) => {
       tier: field.namedType(SubscriptionTier),
       status: field.namedType(SubscriptionStatus).default("PENDING"),
       cancelledAt: field.temporal.timestamp().optional(),
+      // Billing period: [startDate, endDate). Renewals step calendar months
+      // from billingAnchor, clamped to month end (see billing-period.ts).
+      // All null while PENDING.
+      billingAnchor: field.temporal.timestamp().optional(),
+      startDate: field.temporal.timestamp().optional(),
       endDate: field.temporal.timestamp().optional(),
       createdAt: field.temporal.createdAt(),
       updatedAt: field.temporal.updatedAt(),
@@ -119,6 +186,7 @@ export const contract = defineContract({}, ({ field, model, rel }) => {
       userId: field.uuidString(),
       subscriptionId: field.uuidString().optional(),
       reference: field.text().unique(),
+
       amount: field.int(),
       currency: field.text(),
       // Paystack-defined and open-ended, so left as free text.
@@ -136,6 +204,7 @@ export const contract = defineContract({}, ({ field, model, rel }) => {
       actorId: field.uuidString(),
       articleId: field.uuidString().optional(),
       event: field.namedType(ArticleEvent),
+      reason: field.text(),
       status: field.namedType(EventStatus).optional().default("PENDING"),
       resolvedById: field.uuidString().optional(),
       resolvedAt: field.temporal.timestamp().optional(),
@@ -158,6 +227,9 @@ export const contract = defineContract({}, ({ field, model, rel }) => {
       users: users.relations({
         posts: rel.hasMany(articles, { by: "authorId" }),
         subscriptions: rel.hasMany(subscriptions, { by: "userId" }),
+        saved: rel.hasMany(saved, { by: "userId" }),
+        responses: rel.hasMany(responses, { by: "userId" }),
+        payoutAccount: rel.hasOne(payoutAccounts, { by: "userId" }),
         payments: rel.hasMany(payments, { by: "userId" }),
         eventsActed: rel.hasMany(events, { by: "actorId" }),
         eventsResolved: rel.hasMany(events, { by: "resolvedById" }),
@@ -167,14 +239,54 @@ export const contract = defineContract({}, ({ field, model, rel }) => {
         author: rel
           .belongsTo(users, { from: "authorId", to: "id" })
           .sql({ fk: { onDelete: "cascade" } }),
+        saved: rel.hasMany(saved, { by: "articleId" }),
+        responses: rel.hasMany(responses, { by: "articleId" }),
+
         events: rel.hasMany(events, { by: "articleId" }),
+        views: rel.hasMany(articleViews, { by: "articleId" }),
+      }),
+
+      saved: saved
+        .relations({
+          user: rel.belongsTo(users, { from: "userId", to: "id" }),
+          article: rel.belongsTo(articles, { from: "articleId", to: "id" }),
+        })
+        .attributes(({ fields, constraints }) => ({
+          uniques: [constraints.unique([fields.userId, fields.articleId])],
+        })),
+
+      responses: responses.relations({
+        article: rel
+          .belongsTo(articles, { from: "articleId", to: "id" })
+          // (articleId, createdAt) index above already covers this FK.
+          .sql({ fk: { onDelete: "cascade", index: false } }),
+        user: rel
+          .belongsTo(users, { from: "userId", to: "id" })
+          .sql({ fk: { onDelete: "cascade" } }),
+        parent: rel
+          .belongsTo(responses, { from: "parentId", to: "id" })
+          .sql({ fk: { onDelete: "cascade" } }),
+        replies: rel.hasMany(responses, { by: "parentId" }),
+      }),
+
+      payout_accounts: payoutAccounts.relations({
+        user: rel
+          .belongsTo(users, { from: "userId", to: "id" })
+          // userId is unique, which already indexes it.
+          .sql({ fk: { onDelete: "cascade", index: false } }),
+      }),
+
+      article_views: articleViews.relations({
+        article: rel
+          .belongsTo(articles, { from: "articleId", to: "id" })
+          .sql({ fk: { onDelete: "cascade" } }),
       }),
 
       subscriptions: subscriptions.relations({
         user: rel
           .belongsTo(users, { from: "userId", to: "id" })
           .sql({ fk: { onDelete: "cascade" } }),
-        payments: rel.hasOne(payments, { by: "subscriptionId" }),
+        payments: rel.hasMany(payments, { by: "subscriptionId" }),
       }),
 
       payments: payments.relations({

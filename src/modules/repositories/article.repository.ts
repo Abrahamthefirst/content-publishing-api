@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma.service";
 import { parseUuid } from "../../utils/uuid";
-import type { ARTICLE_STATUS } from "../article/types/article.types";
+import type { ARTICLE_EVENT, ARTICLE_STATUS } from "../article/types/article.types";
+import { EVENT_STATUS } from "../event/types/event.types";
 
 @Injectable()
 export class ArticleRepository {
@@ -47,6 +48,38 @@ export class ArticleRepository {
       .delete();
 
     return article ? { id: article?.id } : null;
+  }
+
+  /**
+   * Moves an article to `status` and records the transition, with its reason,
+   * in the events log. Both writes share one transaction, so a status change is
+   * never saved without its event (or the reverse). The event is logged as
+   * RESOLVED because the transition has already happened.
+   */
+  async updateStatusWithEvent(
+    id: string,
+    status: ARTICLE_STATUS,
+    entry: { actorId: string; event: ARTICLE_EVENT; reason: string },
+  ) {
+    return this.prisma.db.transaction(async (tx) => {
+      const article = await tx.orm.public.articles
+        .where({ id: parseUuid(id) })
+        .update({ status });
+      if (!article) return article;
+
+      const actorId = parseUuid(entry.actorId);
+      await tx.orm.public.events.create({
+        actorId,
+        articleId: parseUuid(id),
+        event: entry.event,
+        reason: entry.reason,
+        status: EVENT_STATUS.RESOLVED,
+        resolvedById: actorId,
+        resolvedAt: new Date(),
+      });
+
+      return article;
+    });
   }
 
   async updateStatus(id: string, status: ARTICLE_STATUS) {

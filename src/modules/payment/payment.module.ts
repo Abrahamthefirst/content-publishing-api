@@ -8,6 +8,7 @@ import { AuthGuard } from "../permission/guards/auth.guard";
 import { JwtModule } from "@nestjs/jwt";
 import { RepositoryModule } from "../repositories/repository.module";
 import { PaymentService } from "./payment.service";
+import { PayoutService } from "./payout.service";
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { PaymentService } from "./payment.service";
   providers: [
     AuthGuard,
     PaystackService,
+    PayoutService,
     { provide: IPaymentService, useClass: PaymentService },
   ],
   controllers: [PaymentController],

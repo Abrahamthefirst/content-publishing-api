@@ -1,9 +1,12 @@
-import { Body, Controller, Logger, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Logger, Post, Put, Query, Req, UseGuards } from "@nestjs/common";
 import { Public } from "../../decorators/auth.decorator";
-import type { Response, Request, response } from "express";
+import type { Request } from "express";
+import type { PaystackWebhookEvent } from "../../modules/payment/types/payment.types";
 import { PaystackService } from "../../modules/payment/gateway/paystack.service";
 import { AuthGuard } from "../../modules/permission/guards/auth.guard";
-import { InitalizePayementReqDto } from "./dto/payment.dto";
+import { InitalizePayementReqDto, ListBanksReqQuery, UpdatePayoutDetailsReqBody } from "./dto/payment.dto";
+import { PayoutService } from "../../modules/payment/payout.service";
+import type { AuthRequest } from "../../modules/auth/types/auth.types";
 import { JwtService } from "@nestjs/jwt";
 import { UnauthorizedException } from "@nestjs/common";
 import { IPaymentService } from "../../modules/payment/ipayment.service";
@@ -13,6 +16,7 @@ import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiBadRequestResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -25,27 +29,26 @@ export class PaymentController {
     private payment: IPaymentService,
     private jwtService: JwtService,
     private authGuard: AuthGuard,
+    private payouts: PayoutService,
   ) {}
 
   private logger = new Logger(PaymentController.name);
 
-  // this has to be indempotent
+  // Idempotent: repeat deliveries of the same charge are no-ops. If processing
+  // throws, the error response makes Paystack retry later, which is safe.
   @Post("paystack/webhook/url")
   @Public()
   @UseGuards(PaystackGuard)
+  @HttpCode(200)
   @ApiOperation({
     summary: "Paystack webhook receiver",
-    description: "Called by Paystack only; requests from non-Paystack IPs are rejected.",
+    description:
+      "Called by Paystack. On `charge.success` the transaction is re-verified with Paystack, the payment is marked successful, and its subscription is activated or extended by one month.",
   })
   @ApiOkResponse({ description: "Event acknowledged" })
-  async paystackWebhook(@Req() req: Request, @Res() res: Response) {
-    const event = req.body;
-
-    console.log("Paystack webhook event", event , "\n\n\n")
-
-    // await this.payment.updatePaymentByReference()
-   
-    res.send(200);
+  async paystackWebhook(@Body() event: PaystackWebhookEvent) {
+    await this.payment.handlePaystackEvent(event);
+    return { received: true };
   }
 
   @Post("paystack/initalize")
@@ -79,5 +82,39 @@ export class PaymentController {
       },
     });
     return res;
+  }
+
+  @Get("banks")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "List banks that can receive payouts, optionally searched by name" })
+  @ApiOkResponse({ description: "`{ name, code }` per bank in `data`, sorted by name; use `code` as bankCode" })
+  @ApiUnauthorizedResponse({ description: "Missing or invalid access token" })
+  async listBanks(@Query() query: ListBanksReqQuery) {
+    const banks = await this.payouts.searchBanks(query.search);
+    return { message: "", data: banks, status_code: "" };
+  }
+
+  @Get("payout-details")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Get the bank account the current user's payouts go to" })
+  @ApiOkResponse({ description: "Bank name, account name and masked account number in `data`; null if none set" })
+  @ApiUnauthorizedResponse({ description: "Missing or invalid access token" })
+  async getPayoutDetails(@Req() req: AuthRequest) {
+    const details = await this.payouts.getPayoutDetails(req.user);
+    return { message: "", data: details, status_code: 200 };
+  }
+
+  @Put("payout-details")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Set or change the bank account the current user's payouts go to" })
+  @ApiOkResponse({ description: "Saved details (account number masked) in `data`" })
+  @ApiBadRequestResponse({ description: "The bank account couldn't be verified" })
+  @ApiUnauthorizedResponse({ description: "Missing or invalid access token" })
+  async updatePayoutDetails(
+    @Req() req: AuthRequest,
+    @Body() body: UpdatePayoutDetailsReqBody,
+  ) {
+    const details = await this.payouts.updatePayoutDetails(req.user, body);
+    return { message: "Payout details updated", data: details, status_code: 200 };
   }
 }

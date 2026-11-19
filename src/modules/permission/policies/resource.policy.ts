@@ -2,7 +2,7 @@ import { USER_ROLE } from "../../users/types/user.types";
 import { ForbiddenException } from "@nestjs/common";
 
 export type CRUD_ACTIONS = "CREATE" | "READ" | "UPDATE" | "DELETE";
-export type RESOURCE = "ARTICLE";
+export type RESOURCE = "ARTICLE" | "ARTICLE_METRICS";
 export type SCOPE = "OWN" | "ALL";
 
 interface PolicyRule {
@@ -28,7 +28,7 @@ export const RESOURCE_POLICY: PolicyRule[] = [
     role: USER_ROLE.ADMIN,
     resource: "ARTICLE",
     action: "UPDATE",
-    scope: "OWN",
+    scope: "ALL",
   },
   {
     role: USER_ROLE.ADMIN,
@@ -65,6 +65,20 @@ export const RESOURCE_POLICY: PolicyRule[] = [
     resource: "ARTICLE",
     action: "READ",
     scope: "ALL",
+  },
+
+  // Readers can see articles but not their views or earnings.
+  {
+    role: USER_ROLE.ADMIN,
+    resource: "ARTICLE_METRICS",
+    action: "READ",
+    scope: "ALL",
+  },
+  {
+    role: USER_ROLE.AUTHOR,
+    resource: "ARTICLE_METRICS",
+    action: "READ",
+    scope: "OWN",
   },
 ];
 

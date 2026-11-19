@@ -15,10 +15,12 @@ export class UserRepository {
     password: string;
     type?: USER_ROLE;
   }) {
+
+    console.log("Create type")
     return withEntity(Entity.User, () =>
       this.prisma.entities.users.create({
         ...input,
-        type: input.type ?? "USER",
+        type: input.type,
       }),
     );
   }

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { PrismaService } from "../../prisma.service";
+import { PrismaService, type DbTx } from "../../prisma.service";
 import { parseUuid } from "../../utils/uuid";
 import { Entity } from "../../entities/entities";
 import { withEntity } from "../../errors/prisma-entity";
@@ -61,6 +61,23 @@ export class PaymentRepository {
       currency: string;
     },
   ) {}
+  /**
+   * Flips a payment to success unless it already is. Returns the updated row,
+   * or null if no payment has that reference or it was already successful.
+   * The conditional UPDATE is atomic, so concurrent webhook deliveries can't
+   * both succeed.
+   */
+  async markSuccessIfNotAlready(
+    tx: DbTx,
+    reference: string,
+    input: { paidAt: Date; channel: string | null },
+  ) {
+    return tx.orm.public.payments
+      .where({ reference })
+      .where((p) => p.status.neq("success"))
+      .update({ status: "success", paidAt: input.paidAt, channel: input.channel });
+  }
+
   async getPaymentsBySubscriptionId(subscriptionId: string) {
     try {
       const subscriptions = await this.prisma.entities.payments

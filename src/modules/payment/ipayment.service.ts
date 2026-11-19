@@ -1,4 +1,8 @@
-import type { PaystackTransactionStatus } from "./types/payment.types";
+import type {
+  ChargeOutcome,
+  PaystackTransactionStatus,
+  PaystackWebhookEvent,
+} from "./types/payment.types";
 import { Injectable, Logger } from "@nestjs/common";
 import { PaystackInitializeTransactionResData } from "./types/payment.types";
 import { HttpResponse } from "@nestjs/http-client";
@@ -20,6 +24,7 @@ export abstract class IPaymentService {
     reference: string,
   ): Promise<HttpResponse<unknown>>;
   abstract generatePaymentReference(prefix: string, suffix: string): string;
+  abstract handlePaystackEvent(event: PaystackWebhookEvent): Promise<ChargeOutcome>;
 
   async updatePaymentByReference(
     reference: string,

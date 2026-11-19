@@ -1,6 +1,21 @@
-import { Body, Controller, Get, Logger, Post, Res, Req } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Logger,
+  Post,
+  Res,
+  Req,
+  HttpCode,
+  Patch,
+  HttpStatus,
+} from "@nestjs/common";
 import { AuthService } from "../../modules/auth/auth.service";
-import { LoginReqBodyDTO, SignupReqBodyDTO } from "./dto/auth.dto";
+import {
+  LoginReqBodyDTO,
+  SignupReqBodyDTO,
+  UpdateUserReqBodyDTO,
+} from "./dto/auth.dto";
 import { Public } from "../../decorators/auth.decorator";
 import type { Response, Request } from "express";
 import {
@@ -11,6 +26,7 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
+import { AuthJWT } from "../../modules/auth/types/jwt.types";
 
 @ApiTags("auth")
 @Controller("auth")
@@ -23,14 +39,18 @@ export class AuthController {
   @Public()
   @ApiOperation({
     summary: "Sign in with email and password",
-    description: "Returns an access token and sets an httpOnly `refreshToken` cookie.",
+    description:
+      "Returns an access token and sets an httpOnly `refreshToken` cookie.",
   })
   @ApiCreatedResponse({
     description: "Signed in",
     schema: {
       example: {
         message: "Login Successfully",
-        data: { access_token: "eyJhbGciOi…", user: { id: "…", email: "jane@example.com" } },
+        data: {
+          access_token: "eyJhbGciOi…",
+          user: { id: "…", email: "jane@example.com" },
+        },
         status_code: "",
       },
     },
@@ -62,22 +82,54 @@ export class AuthController {
   @Post("signup")
   @Public()
   @ApiOperation({ summary: "Create an account" })
-  @ApiCreatedResponse({ description: "Account created; the new user is returned in `data.user`" })
+  @ApiCreatedResponse({
+    description: "Account created; the new user is returned in `data.user`",
+  })
   @ApiBadRequestResponse({ description: "Validation failed" })
   async signup(@Body() body: SignupReqBodyDTO) {
     const res = await this.authService.signup(body);
-    console.log("Signup Response ", res);
 
-    return { message: "", data: { user: res }, status_code: "" };
+    return { message: "Account created", data: { user: res }, status_code: "" };
+  }
+
+  @Patch("/user")
+  @Public()
+  @ApiOperation({ summary: "update a user account details" })
+  @ApiCreatedResponse({
+    description: "Account updated; the new user is returned in `data.user`",
+  })
+  @ApiBadRequestResponse({ description: "Validation failed" })
+  async updateUser(
+    @Body() body: UpdateUserReqBodyDTO,
+    @Req() req: Request & { user: AuthJWT },
+  ) {
+    const res = await this.authService.updateUser(req.user.id, {
+      type: body.account_type,
+      username: body.username,
+    });
+
+    return {
+      message: "User Updated Succesfully",
+      data: { user: res },
+      status_code: 200,
+    };
   }
 
   @Post("refresh")
   @Public()
   @ApiCookieAuth("refreshToken")
-  @ApiOperation({ summary: "Exchange the refresh token cookie for a new access token" })
+  @ApiOperation({
+    summary: "Exchange the refresh token cookie for a new access token",
+  })
   @ApiCreatedResponse({
     description: "New access token",
-    schema: { example: { message: "", data: { access_token: "eyJhbGciOi…" }, status_code: "" } },
+    schema: {
+      example: {
+        message: "",
+        data: { access_token: "eyJhbGciOi…" },
+        status_code: "",
+      },
+    },
   })
   async refresh(@Req() req: Request) {
     const refreshToken = req.cookies?.["refreshToken"];
@@ -85,5 +137,11 @@ export class AuthController {
     const { access_token } = await this.authService.refreshAuth(refreshToken);
 
     return { message: "", data: { access_token }, status_code: "" };
+  }
+
+  async logout(@Req() req: Request, @Req() res: Response) {
+    res.clearCookie("refreshToken");
+
+    return { message: "Logout succesfull", data: {  }, status_code: HttpStatus.OK };
   }
 }

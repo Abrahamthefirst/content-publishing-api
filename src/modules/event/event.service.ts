@@ -14,6 +14,7 @@ export class EventService {
     status: EVENT_STATUS;
     event: ARTICLE_EVENT;
     resolvedAt?: string;
+    reason: string;
   }) {
     const article = await this.eventRepository.create({
       ...input,
@@ -21,6 +22,7 @@ export class EventService {
       articleId: parseUuid(input.articleId),
       event: input.event,
       resolvedAt: input.resolvedAt,
+      reason: input.reason,
     });
 
     return article;

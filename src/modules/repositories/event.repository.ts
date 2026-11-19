@@ -16,11 +16,13 @@ export class EventRepository {
     status: EVENT_STATUS;
     event: ARTICLE_EVENT;
     resolvedAt?: string;
+    reason: string;
   }) {
     const event = await this.prisma.entities.events.create({
       ...input,
       status: input.status,
       event: input.event,
+      reason: input.reason,
       resolvedAt: input.resolvedAt ? new Date(input.resolvedAt) : null,
       articleId: parseUuid(input.articleId),
       actorId: parseUuid(input.actorId),

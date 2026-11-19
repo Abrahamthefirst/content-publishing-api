@@ -19,13 +19,14 @@ export const TRANSITIONS: Transition[] = [
   },
   {
     event: "SUBMIT_ARTICLE",
-    from: ["DRAFTED", "RESUBMITTED"],
+    from: ["DRAFTED", "RESUBMITTED", "ARCHIVED"],
     to: "PENDING_REVIEW",
     roles: [USER_ROLE.AUTHOR],
   },
   {
     event: "PUBLISH_ARTICLE",
-    from: ["PENDING_REVIEW"],
+    // An admin can publish a resubmission without the author submitting it again.
+    from: ["PENDING_REVIEW", "RESUBMITTED"],
     to: "PUBLISHED",
     roles: [USER_ROLE.ADMIN],
   },
@@ -38,7 +39,7 @@ export const TRANSITIONS: Transition[] = [
   {
     event: "RESUBMIT_ARTICLE",
     from: ["REJECTED"],
-    to: "RESUBMITTED",
+    to: "PENDING_REVIEW",
     roles: [USER_ROLE.AUTHOR],
   },
   {

@@ -1,7 +1,7 @@
 export const SUBSCRIPTION_AMOUNT_MAPPING = {
-  STARTER: 5000000,
-  PRO: 1000000,
-  ELITE: 2500000,
+  STARTER: 1000000,
+  PRO: 2500000,
+  ELITE: 5000000,
 } as const;
 
 // Must match the subscription_tier / subscription_status enums in src/prisma/contract.ts.

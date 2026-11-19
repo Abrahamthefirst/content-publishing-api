@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsIn, IsString, IsOptional } from "class-validator";
+import { IsIn, IsString, IsOptional, IsNotEmpty } from "class-validator";
 import { EVENT_STATUS, EVENT_STATUS_LIST } from "../../../modules/event/types/event.types";
 import { ARTICLE_EVENT_LIST, type ARTICLE_EVENT } from "../../../modules/article/types/article.types";
 
@@ -33,5 +33,11 @@ export class CreateEventReqDTO {
 
   @ApiPropertyOptional({ format: "date-time" })
   @IsString()
+  @IsOptional()
   resolvedAt?: string;
+
+  @ApiProperty({ description: "Why the event was raised" })
+  @IsString()
+  @IsNotEmpty()
+  reason: string;
 }

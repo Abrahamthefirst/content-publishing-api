@@ -1,13 +1,12 @@
 import { Module } from "@nestjs/common";
 import { SubscriptionController } from "../../api/subscription/subscription.controller";
 import { PaymentModule } from "../payment/payment.module";
-import { AuthGuard } from "../permission/guards/auth.guard";
-import { JwtModule } from "@nestjs/jwt";
+import { RepositoryModule } from "../repositories/repository.module";
+import { SubscriptionService } from "./subscription.service";
 
 @Module({
-  imports: [JwtModule, PaymentModule],
-  providers: [AuthGuard],
+  imports: [PaymentModule, RepositoryModule],
+  providers: [SubscriptionService],
   controllers: [SubscriptionController],
-  exports: [],
 })
 export class SubscriptionModule {}

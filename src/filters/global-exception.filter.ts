@@ -3,6 +3,7 @@ import {
   ExceptionFilter,
   Catch,
   HttpException,
+  HttpStatus,
 } from "@nestjs/common";
 import { Response } from "express";
 
@@ -18,6 +19,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
       response.status(status);
       response.json({ message: exception.message, statusCode: status, error: exception.name });
+    }
+    else{
+      response.status(500)
+      response.json({message: "Internal server error", statusCode: 500, error: HttpStatus.INTERNAL_SERVER_ERROR})
     }
   }
 }

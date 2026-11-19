@@ -61,8 +61,8 @@ export class AuthService {
     email: string;
     password: string;
     username: string;
-    callback_url?: string;
-    account_type: string;
+    
+    account_type: USER_ROLE;
   }) {
     try {
       const { email, password, username } = input;
@@ -73,6 +73,7 @@ export class AuthService {
         email,
         password: hashedPassword,
         username,
+        type: input.account_type
       });
 
       if (user.password) {
