@@ -187,8 +187,14 @@ export const contract = defineContract({}, ({ field, model, rel }) => {
       subscriptionId: field.uuidString().optional(),
       reference: field.text().unique(),
 
+      authorization_url: field.text().optional(),
+      access_code: field.text().optional(),
       amount: field.int(),
       currency: field.text(),
+      gatewayFees: field.int().optional(),
+
+      // make the purpose field an enum, starting with subscription
+      purpose: field.text(),
       // Paystack-defined and open-ended, so left as free text.
       channel: field.text().optional(),
       paidAt: field.temporal.timestamp().optional(),

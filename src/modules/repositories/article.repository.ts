@@ -50,12 +50,7 @@ export class ArticleRepository {
     return article ? { id: article?.id } : null;
   }
 
-  /**
-   * Moves an article to `status` and records the transition, with its reason,
-   * in the events log. Both writes share one transaction, so a status change is
-   * never saved without its event (or the reverse). The event is logged as
-   * RESOLVED because the transition has already happened.
-   */
+ 
   async updateStatusWithEvent(
     id: string,
     status: ARTICLE_STATUS,

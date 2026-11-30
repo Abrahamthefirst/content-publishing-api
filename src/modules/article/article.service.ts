@@ -12,6 +12,7 @@ import { USER_ROLE } from "../users/types/user.types";
 import { authorize } from "../permission/policies/resource.policy.utils";
 import { type RESOURCE } from "../permission/policies/resource.policy";
 import { getTracer, withSpan } from "../../observability/tracing";
+import { AiService } from "../ai/ai.service";
 
 /** Published articles are readable by anyone signed in; others only by their author and admins. */
 export function canReadArticle(
@@ -39,6 +40,7 @@ export class ArticleService {
     private savedRepository: SavedRepository,
     private responseRepository: ResponseRepository,
     private notifications: NotificationService,
+    private aiService: AiService,
   ) {}
 
   private readonly logger = new Logger(ArticleService.name);
@@ -158,9 +160,7 @@ export class ArticleService {
         });
 
         if (!can) {
-          // Span EVENTS are timestamped notes inside a span. Use one when
-          // something notable happened at a point in time but does not deserve
-          // its own span (no meaningful duration to measure).
+     
           span.addEvent("authorization.denied", {
             "authz.resource": "ARTICLE",
             "authz.action": "UPDATE",
@@ -169,7 +169,7 @@ export class ArticleService {
           throw new ForbiddenException("cannot carry out action");
         }
 
-        // The status change and its event-log entry commit together.
+   
         const updatedArticle = await this.articleRepository.updateStatusWithEvent(
           input.articleId,
           nextStatus,
@@ -184,6 +184,7 @@ export class ArticleService {
           actorId: user.id,
         });
 
+        // this.aiService.
         // After the commit. Not awaited: the request doesn't wait on Novu, and
         // NotificationService never throws.
         const outcome = REVIEW_OUTCOMES[input.event];
@@ -201,7 +202,6 @@ export class ArticleService {
     );
   }
 
-  /** Saves an article for the user. Only articles they can read may be saved. */
   async save(user: AuthJWT, articleId: string) {
     await this.getReadableById(user, articleId);
     return this.savedRepository.save(user.id, articleId);
@@ -220,10 +220,10 @@ export class ArticleService {
     return rows.filter((row) => row.article && canReadArticle(user, row.article));
   }
 
-  /**
-   * Adds a response to an article the user can read. With parentId it is a
-   * reply, and the parent must be a live response on the same article.
-   */
+  async reviewArticleWithAI(user: AuthJWT, article: any){
+    // this.aiService.
+  }
+
   async createResponse(
     user: AuthJWT,
     articleId: string,

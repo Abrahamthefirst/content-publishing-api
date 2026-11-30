@@ -61,3 +61,37 @@ export function nextBillingPeriod(
     end: addMonthsClamped(billingAnchor, n + 1),
   };
 }
+
+/**
+ * The subscription's dates with its latest paid period taken away, the
+ * reverse of nextBillingPeriod (used when a payment is refunded).
+ * - Paid time left after `now` (an early renewal was refunded): the period
+ *   before the latest one becomes current again.
+ * - Nothing left: access ends at `now`, or at the old endDate if that is
+ *   already past (a late refund never extends access). `expired` is true.
+ * Returns null for a subscription that was never paid.
+ */
+export function withoutLatestPeriod(
+  current: { billingAnchor: Date | null; endDate: Date | null },
+  now: Date,
+): { start: Date; end: Date; expired: boolean } | null {
+  const { billingAnchor, endDate } = current;
+  if (!billingAnchor || !endDate) return null;
+
+  const n = monthsFromAnchor(billingAnchor, endDate);
+  const end = addMonthsClamped(billingAnchor, n - 1);
+
+  if (end.getTime() > now.getTime()) {
+    return {
+      start: addMonthsClamped(billingAnchor, Math.max(n - 2, 0)),
+      end,
+      expired: false,
+    };
+  }
+
+  return {
+    start: end,
+    end: endDate.getTime() < now.getTime() ? endDate : now,
+    expired: true,
+  };
+}

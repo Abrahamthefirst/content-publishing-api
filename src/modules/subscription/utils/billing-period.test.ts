@@ -4,6 +4,7 @@ import {
   addMonthsClamped,
   monthsFromAnchor,
   nextBillingPeriod,
+  withoutLatestPeriod,
 } from "./billing-period";
 
 // Helper: a WAT (UTC+1) wall-clock time as a Date.
@@ -96,4 +97,44 @@ test("paying exactly at period end counts as lapsed", () => {
     end,
   );
   assert.deepEqual(period.anchor, end);
+});
+
+// --- withoutLatestPeriod (refunds) ---
+
+test("refunding an early renewal makes the previous period current again", () => {
+  const anchor = wat("2026-01-31T09:00:00");
+  // Paid three periods: ends 30 Apr. Refunded on 15 Feb, inside period 2.
+  const result = withoutLatestPeriod(
+    { billingAnchor: anchor, endDate: wat("2026-04-30T09:00:00") },
+    wat("2026-02-15T10:00:00"),
+  );
+  assert.deepEqual(result, {
+    start: wat("2026-02-28T09:00:00"),
+    end: wat("2026-03-31T09:00:00"),
+    expired: false,
+  });
+});
+
+test("refunding the only paid period ends access now", () => {
+  const anchor = wat("2026-01-15T09:00:00");
+  const now = wat("2026-01-20T10:00:00");
+  const result = withoutLatestPeriod(
+    { billingAnchor: anchor, endDate: wat("2026-02-15T09:00:00") },
+    now,
+  );
+  assert.deepEqual(result, { start: anchor, end: now, expired: true });
+});
+
+test("a refund after the subscription lapsed never extends access", () => {
+  const endDate = wat("2026-02-15T09:00:00");
+  const result = withoutLatestPeriod(
+    { billingAnchor: wat("2026-01-15T09:00:00"), endDate },
+    wat("2026-03-10T10:00:00"),
+  );
+  assert.equal(result?.expired, true);
+  assert.deepEqual(result?.end, endDate);
+});
+
+test("a never-paid subscription has no period to remove", () => {
+  assert.equal(withoutLatestPeriod({ billingAnchor: null, endDate: null }, new Date()), null);
 });

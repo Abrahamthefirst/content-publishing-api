@@ -8,12 +8,10 @@ type Trigger<P> = (event: { to: string; payload: P }) => Promise<unknown>;
 export class NotificationService {
   private readonly logger = new Logger(NotificationService.name);
 
-  /** The Novu workflow triggers. Replaced in tests. */
   triggers: { articleReviewed: Trigger<ArticleReviewedPayload> } = {
     articleReviewed: (event) => articleReviewedWorkflow.trigger(event),
   };
 
-  /** Tells the author their article was published or rejected. */
   async articleReviewed(authorId: string, payload: ArticleReviewedPayload) {
     await this.send("article-reviewed", () =>
       this.triggers.articleReviewed({

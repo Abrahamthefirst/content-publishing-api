@@ -19,11 +19,12 @@ import {
   type SubscriptionFilter,
 } from "../repositories/subscription.respository";
 import type { PaystackInitializeTransactionRes } from "../payment/types/payment.types";
+import { IPaymentService } from "../payment/ipayment.service";
 
 @Injectable()
 export class SubscriptionService {
   constructor(
-    private payment: PaystackService,
+    private payment: IPaymentService,
     private readonly userRepo: UserRepository,
     private readonly subscriptionRepo: SubscriptionRepository,
     private prisma: PrismaService,
@@ -73,6 +74,7 @@ export class SubscriptionService {
       await tx.orm.public.payments.create({
         subscriptionId: sub.id,
         userId: sub.userId,
+        purpose: "subscription",
         reference: paymentReference,
         amount,
         currency: "NGN",
@@ -84,6 +86,7 @@ export class SubscriptionService {
 
     const res =
       await this.payment.initializeTransaction<PaystackInitializeTransactionRes>(
+        user.id,
         {
           amount,
           email: user.email,
@@ -91,6 +94,11 @@ export class SubscriptionService {
           reference: paymentReference,
           metadata: { user_id: userId, subscription_id: sub.id },
         },
+        {
+          "type": "paystack",
+          "purpose": "subscription",
+          "dedupe": true
+        }
       );
     return {
       subscription: sub,

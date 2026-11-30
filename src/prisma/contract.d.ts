@@ -30,7 +30,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d5303c2dd1812ecf9791e500c0b6b87a5a4cc8703a3284f4dfcd03d9c39505e9'>;
+  StorageHashBase<'e210024a47d5a87390628aa2fcd38b41dbfda16bb077808e9ba58800dd1a92f1'>;
 export type ExecutionHash =
   ExecutionHashBase<'98be0e81086f511cfe1ae6e957fadd603cf19435ec76bb406aedf317fe9ea7a3'>;
 export type ProfileHash =
@@ -186,8 +186,12 @@ export type FieldOutputTypes = {
       readonly userId: Char<36>;
       readonly subscriptionId: Char<36> | null;
       readonly reference: CodecTypes['pg/text@1']['output'];
+      readonly authorization_url: CodecTypes['pg/text@1']['output'] | null;
+      readonly access_code: CodecTypes['pg/text@1']['output'] | null;
       readonly amount: CodecTypes['pg/int4@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly gatewayFees: CodecTypes['pg/int4@1']['output'] | null;
+      readonly purpose: CodecTypes['pg/text@1']['output'];
       readonly channel: CodecTypes['pg/text@1']['output'] | null;
       readonly paidAt: CodecTypes['pg/timestamp@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
@@ -294,8 +298,12 @@ export type FieldInputTypes = {
       readonly userId: CodecTypes['sql/char@1']['input'];
       readonly subscriptionId: CodecTypes['sql/char@1']['input'] | null;
       readonly reference: CodecTypes['pg/text@1']['input'];
+      readonly authorization_url: CodecTypes['pg/text@1']['input'] | null;
+      readonly access_code: CodecTypes['pg/text@1']['input'] | null;
       readonly amount: CodecTypes['pg/int4@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly gatewayFees: CodecTypes['pg/int4@1']['input'] | null;
+      readonly purpose: CodecTypes['pg/text@1']['input'];
       readonly channel: CodecTypes['pg/text@1']['input'] | null;
       readonly paidAt: CodecTypes['pg/timestamp@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
@@ -398,12 +406,16 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['output'];
     };
     readonly payments: {
+      readonly access_code: CodecTypes['pg/text@1']['output'] | null;
       readonly amount: CodecTypes['pg/int4@1']['output'];
+      readonly authorization_url: CodecTypes['pg/text@1']['output'] | null;
       readonly channel: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly gatewayFees: CodecTypes['pg/int4@1']['output'] | null;
       readonly id: Char<36>;
       readonly paidAt: CodecTypes['pg/timestamp@1']['output'] | null;
+      readonly purpose: CodecTypes['pg/text@1']['output'];
       readonly reference: CodecTypes['pg/text@1']['output'];
       readonly status:
         | 'pending'
@@ -506,12 +518,16 @@ export type StorageColumnInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz@1']['input'];
     };
     readonly payments: {
+      readonly access_code: CodecTypes['pg/text@1']['input'] | null;
       readonly amount: CodecTypes['pg/int4@1']['input'];
+      readonly authorization_url: CodecTypes['pg/text@1']['input'] | null;
       readonly channel: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly gatewayFees: CodecTypes['pg/int4@1']['input'] | null;
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly paidAt: CodecTypes['pg/timestamp@1']['input'] | null;
+      readonly purpose: CodecTypes['pg/text@1']['input'];
       readonly reference: CodecTypes['pg/text@1']['input'];
       readonly status:
         | 'pending'
@@ -864,12 +880,32 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly authorization_url: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly access_code: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly amount: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                 };
                 readonly currency: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly gatewayFees: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly purpose: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -1686,11 +1722,27 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly authorization_url: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly access_code: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly amount: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly gatewayFees: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly purpose: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1747,8 +1799,12 @@ type ContractBase = Omit<
                 readonly userId: { readonly column: 'userId' };
                 readonly subscriptionId: { readonly column: 'subscriptionId' };
                 readonly reference: { readonly column: 'reference' };
+                readonly authorization_url: { readonly column: 'authorization_url' };
+                readonly access_code: { readonly column: 'access_code' };
                 readonly amount: { readonly column: 'amount' };
                 readonly currency: { readonly column: 'currency' };
+                readonly gatewayFees: { readonly column: 'gatewayFees' };
+                readonly purpose: { readonly column: 'purpose' };
                 readonly channel: { readonly column: 'channel' };
                 readonly paidAt: { readonly column: 'paidAt' };
                 readonly createdAt: { readonly column: 'createdAt' };

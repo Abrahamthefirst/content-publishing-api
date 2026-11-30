@@ -54,8 +54,10 @@ export function decideSubscribeAction(
 
   const cmp = compareTiers(requestedTier, current.tier);
   if (cmp === 0) {
+    // I will need to calculate how renewal will work with the subscription date end time
     return { action: "renew", subscriptionId: current.id };
   }
+
 
   return {
     action: "reject",

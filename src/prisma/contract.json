@@ -646,10 +646,24 @@
           },
           "payments": {
             "fields": {
+              "access_code": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "amount": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "authorization_url": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -674,6 +688,13 @@
                   "kind": "scalar"
                 }
               },
+              "gatewayFees": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -688,6 +709,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/timestamp@1",
+                  "kind": "scalar"
+                }
+              },
+              "purpose": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -773,8 +801,14 @@
             },
             "storage": {
               "fields": {
+                "access_code": {
+                  "column": "access_code"
+                },
                 "amount": {
                   "column": "amount"
+                },
+                "authorization_url": {
+                  "column": "authorization_url"
                 },
                 "channel": {
                   "column": "channel"
@@ -785,11 +819,17 @@
                 "currency": {
                   "column": "currency"
                 },
+                "gatewayFees": {
+                  "column": "gatewayFees"
+                },
                 "id": {
                   "column": "id"
                 },
                 "paidAt": {
                   "column": "paidAt"
+                },
+                "purpose": {
+                  "column": "purpose"
                 },
                 "reference": {
                   "column": "reference"
@@ -1961,10 +2001,20 @@
                 }
               ],
               "columns": {
+                "access_code": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "amount": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
                   "nullable": false
+                },
+                "authorization_url": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "channel": {
                   "codecId": "pg/text@1",
@@ -1985,6 +2035,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "gatewayFees": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "sql/char@1",
                   "nativeType": "character",
@@ -1997,6 +2052,11 @@
                   "codecId": "pg/timestamp@1",
                   "nativeType": "timestamp",
                   "nullable": true
+                },
+                "purpose": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
                 },
                 "reference": {
                   "codecId": "pg/text@1",
@@ -2692,7 +2752,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d5303c2dd1812ecf9791e500c0b6b87a5a4cc8703a3284f4dfcd03d9c39505e9"
+    "storageHash": "e210024a47d5a87390628aa2fcd38b41dbfda16bb077808e9ba58800dd1a92f1"
   },
   "execution": {
     "executionHash": "98be0e81086f511cfe1ae6e957fadd603cf19435ec76bb406aedf317fe9ea7a3",

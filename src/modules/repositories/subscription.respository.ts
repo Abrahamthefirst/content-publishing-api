@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService, type DbTx } from "../../prisma.service";
-import { nextBillingPeriod } from "../subscription/utils/billing-period";
+import {
+  nextBillingPeriod,
+  withoutLatestPeriod,
+} from "../subscription/utils/billing-period";
 import { or } from "@prisma/orm-postgres/orm-client";
 import type {
   SubscriptionStatus,
@@ -157,6 +160,32 @@ export class SubscriptionRepository {
       startDate: period.start,
       endDate: period.end,
       cancelledAt: null,
+    });
+  }
+
+  /**
+   * Takes the latest paid period off a subscription because its payment was
+   * refunded. With no paid time left, access ends now and the status becomes
+   * EXPIRED. NOT idempotent: run it in the same transaction that marks the
+   * payment reversed, so a refund can only remove one period.
+   */
+  async revokeLatestPeriod(tx: DbTx, subscriptionId: string, now: Date) {
+    const id = parseUuid(subscriptionId);
+    const sub = await tx.orm.public.subscriptions.first({ id });
+
+    if (!sub) {
+      return null;
+    }
+
+    const period = withoutLatestPeriod(sub, now);
+    if (!period) {
+      return sub;
+    }
+
+    return tx.orm.public.subscriptions.where({ id }).update({
+      startDate: period.start,
+      endDate: period.end,
+      ...(period.expired ? { status: "EXPIRED" as const } : {}),
     });
   }
 

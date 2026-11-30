@@ -270,10 +270,20 @@ export type PaystackListBanksRes = {
   meta?: { next: string | null; previous: string | null; perPage: number };
 };
 
-/** Body Paystack POSTs to the webhook. Only `event` and `data.reference` are trusted as hints. */
+/**
+ * Body Paystack POSTs to the webhook. Only `event` and the transaction
+ * reference are used, and only as hints: the transaction is re-fetched from
+ * Paystack before anything is changed. Charge events carry the reference in
+ * `data.reference`; refund events may carry it in `data.transaction_reference`
+ * or `data.transaction.reference`.
+ */
 export type PaystackWebhookEvent = {
   event: PaystackEvents | (string & {});
-  data?: { reference?: string } & Record<string, unknown>;
+  data?: {
+    reference?: string;
+    transaction_reference?: string;
+    transaction?: { reference?: string } & Record<string, unknown>;
+  } & Record<string, unknown>;
 };
 
 export type ChargeOutcome =
@@ -283,6 +293,19 @@ export type ChargeOutcome =
   | "AMOUNT_MISMATCH"
   | "ALREADY_PROCESSED"
   | "APPLIED";
+
+export type RefundOutcome =
+  /** Paystack doesn't report the transaction as reversed (e.g. a partial refund). */
+  | "NOT_REVERSED"
+  | "UNKNOWN_REFERENCE"
+  | "ALREADY_PROCESSED"
+  | "APPLIED";
+
+export type PaystackEventOutcome =
+  | ChargeOutcome
+  | RefundOutcome
+  /** Recorded in the logs only; nothing in the database changes. */
+  | "LOGGED";
 
 export type PaystackCustomField = {
   display_name: string;
